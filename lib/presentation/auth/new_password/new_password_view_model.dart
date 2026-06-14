@@ -52,12 +52,11 @@ class NewPasswordViewModel extends ChangeNotifier {
   }
 
   void _handleSuccess(BuildContext context) {
-    AppToast.show(
-      context,
-      AppLocalizations.of(context)!.passwordUpdateSuccess,
-      type: AppToastType.success,
-    );
-    context.go('/login');
+    final message = AppLocalizations.of(context)!.passwordUpdateSuccess;
+    AppToast.show(context, message, type: AppToastType.success);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) context.go('/login');
+    });
   }
 
   void _handleFailure(BuildContext context, Failure failure) {
