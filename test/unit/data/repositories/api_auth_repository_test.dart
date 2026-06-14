@@ -1071,6 +1071,143 @@ void main() {
       });
     });
 
+    group('uploadAvatar', () {
+      test('calls apiClient.uploadMultipart and returns AuthSession on 200', () async {
+        when(
+          () => apiClient.uploadMultipart(
+            any(),
+            fileFieldName: any(named: 'fileFieldName'),
+            filePath: any(named: 'filePath'),
+            fileBytes: any(named: 'fileBytes'),
+            extraFields: any(named: 'extraFields'),
+          ),
+        ).thenAnswer((_) async => testUserJson());
+
+        final result = await repository.uploadAvatar('avatar.jpg');
+
+        expect(result, isA<Success<AuthSession, Failure>>());
+        final session = (result as Success<AuthSession, Failure>).data;
+        expect(session.user!.id, testUserJson()['id']);
+
+        verify(
+          () => apiClient.uploadMultipart(
+            '/member/profile/avatar',
+            fileFieldName: 'avatar',
+            filePath: 'avatar.jpg',
+            fileBytes: null,
+            extraFields: null,
+          ),
+        ).called(1);
+      });
+
+      test('returns Failure(NetworkFailure) on network error', () async {
+        when(
+          () => apiClient.uploadMultipart(
+            any(),
+            fileFieldName: any(named: 'fileFieldName'),
+            filePath: any(named: 'filePath'),
+            fileBytes: any(named: 'fileBytes'),
+            extraFields: any(named: 'extraFields'),
+          ),
+        ).thenThrow(const NetworkException('Connection error'));
+
+        final result = await repository.uploadAvatar('avatar.jpg');
+
+        expect(result, isA<FailureResult<AuthSession, Failure>>());
+        expect(
+          (result as FailureResult<AuthSession, Failure>).failure,
+          isA<NetworkFailure>(),
+        );
+      });
+
+      test('returns Failure(ServerFailure) on server error', () async {
+        when(
+          () => apiClient.uploadMultipart(
+            any(),
+            fileFieldName: any(named: 'fileFieldName'),
+            filePath: any(named: 'filePath'),
+            fileBytes: any(named: 'fileBytes'),
+            extraFields: any(named: 'extraFields'),
+          ),
+        ).thenThrow(const ServerException('Server error'));
+
+        final result = await repository.uploadAvatar('avatar.jpg');
+
+        expect(result, isA<FailureResult<AuthSession, Failure>>());
+        expect(
+          (result as FailureResult<AuthSession, Failure>).failure,
+          isA<ServerFailure>(),
+        );
+      });
+
+      test('returns Failure(AuthFailure) when no token', () async {
+        when(() => apiClient.hasToken).thenReturn(false);
+
+        final result = await repository.uploadAvatar('avatar.jpg');
+
+        expect(result, isA<FailureResult<AuthSession, Failure>>());
+        expect(
+          (result as FailureResult<AuthSession, Failure>).failure,
+          isA<AuthFailure>(),
+        );
+      });
+    });
+
+    group('deleteAvatar', () {
+      test('calls apiClient.delete and returns AuthSession on 200', () async {
+        when(
+          () => apiClient.delete('/member/profile/avatar'),
+        ).thenAnswer((_) async => testUserJson());
+
+        final result = await repository.deleteAvatar();
+
+        expect(result, isA<Success<AuthSession, Failure>>());
+        final session = (result as Success<AuthSession, Failure>).data;
+        expect(session.user!.id, testUserJson()['id']);
+        verify(() => apiClient.delete('/member/profile/avatar')).called(1);
+      });
+
+      test('returns Failure(NetworkFailure) on network error', () async {
+        when(
+          () => apiClient.delete('/member/profile/avatar'),
+        ).thenThrow(const NetworkException('Connection error'));
+
+        final result = await repository.deleteAvatar();
+
+        expect(result, isA<FailureResult<AuthSession, Failure>>());
+        expect(
+          (result as FailureResult<AuthSession, Failure>).failure,
+          isA<NetworkFailure>(),
+        );
+      });
+
+      test('returns Failure(ServerFailure) on server error', () async {
+        when(
+          () => apiClient.delete('/member/profile/avatar'),
+        ).thenThrow(const ServerException('Server error'));
+
+        final result = await repository.deleteAvatar();
+
+        expect(result, isA<FailureResult<AuthSession, Failure>>());
+        expect(
+          (result as FailureResult<AuthSession, Failure>).failure,
+          isA<ServerFailure>(),
+        );
+      });
+
+      test('returns Failure(AuthFailure) when no token', () async {
+        when(() => apiClient.hasToken).thenReturn(false);
+
+        final result = await repository.deleteAvatar();
+
+        expect(result, isA<FailureResult<AuthSession, Failure>>());
+        expect(
+          (result as FailureResult<AuthSession, Failure>).failure,
+          isA<AuthFailure>(),
+        );
+      });
+    });
+
     group('getVerificationStatus', () {
       test('returns success with verification status on 200', () async {
         final verificationStatusJson = testVerificationStatusJson(

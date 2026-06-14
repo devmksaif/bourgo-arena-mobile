@@ -64,6 +64,126 @@ void main() {
       expect(result, isA<Success<ChildProfile, Failure>>());
       final data = (result as Success<ChildProfile, Failure>).data;
       expect(data.firstName, 'John');
+      verify(
+        () => apiClient.post(
+          '/family/children',
+          {
+            'first_name': 'John',
+            'last_name': 'Doe',
+            'birth_date': '2015-05-15',
+            'gender': 'male',
+            'avatar_url': null,
+          },
+        ),
+      ).called(1);
+    });
+
+    test('addChild with avatar calls uploadMultipart and returns ChildProfile on 200', () async {
+      when(
+        () => apiClient.uploadMultipart(
+          any(),
+          fileFieldName: any(named: 'fileFieldName'),
+          filePath: any(named: 'filePath'),
+          fileBytes: any(named: 'fileBytes'),
+          extraFields: any(named: 'extraFields'),
+        ),
+      ).thenAnswer((_) async => tChildJson);
+
+      final result = await repository.addChild(
+        firstName: 'John',
+        lastName: 'Doe',
+        birthDate: DateTime(2015, 5, 15),
+        gender: 'male',
+        avatarFilePath: 'fake_path.jpg',
+      );
+
+      expect(result, isA<Success<ChildProfile, Failure>>());
+      final data = (result as Success<ChildProfile, Failure>).data;
+      expect(data.firstName, 'John');
+      verify(
+        () => apiClient.uploadMultipart(
+          '/family/children',
+          fileFieldName: 'avatar',
+          filePath: 'fake_path.jpg',
+          fileBytes: null,
+          extraFields: {
+            'first_name': 'John',
+            'last_name': 'Doe',
+            'birth_date': '2015-05-15',
+            'gender': 'male',
+          },
+        ),
+      ).called(1);
+    });
+
+    test('updateChild calls apiClient.put and returns ChildProfile on 200', () async {
+      when(
+        () => apiClient.put(any(), any()),
+      ).thenAnswer((_) async => tChildJson);
+
+      final result = await repository.updateChild(
+        id: '1',
+        firstName: 'John',
+        lastName: 'Doe',
+        birthDate: DateTime(2015, 5, 15),
+        gender: 'male',
+      );
+
+      expect(result, isA<Success<ChildProfile, Failure>>());
+      final data = (result as Success<ChildProfile, Failure>).data;
+      expect(data.firstName, 'John');
+      verify(
+        () => apiClient.put(
+          '/family/children/1',
+          {
+            'first_name': 'John',
+            'last_name': 'Doe',
+            'birth_date': '2015-05-15',
+            'gender': 'male',
+            'avatar_url': null,
+          },
+        ),
+      ).called(1);
+    });
+
+    test('updateChild with avatar calls apiClient.uploadMultipart with _method PUT', () async {
+      when(
+        () => apiClient.uploadMultipart(
+          any(),
+          fileFieldName: any(named: 'fileFieldName'),
+          filePath: any(named: 'filePath'),
+          fileBytes: any(named: 'fileBytes'),
+          extraFields: any(named: 'extraFields'),
+        ),
+      ).thenAnswer((_) async => tChildJson);
+
+      final result = await repository.updateChild(
+        id: '1',
+        firstName: 'John',
+        lastName: 'Doe',
+        birthDate: DateTime(2015, 5, 15),
+        gender: 'male',
+        avatarFilePath: 'update_path.jpg',
+      );
+
+      expect(result, isA<Success<ChildProfile, Failure>>());
+      final data = (result as Success<ChildProfile, Failure>).data;
+      expect(data.firstName, 'John');
+      verify(
+        () => apiClient.uploadMultipart(
+          '/family/children/1',
+          fileFieldName: 'avatar',
+          filePath: 'update_path.jpg',
+          fileBytes: null,
+          extraFields: {
+            'first_name': 'John',
+            'last_name': 'Doe',
+            'birth_date': '2015-05-15',
+            'gender': 'male',
+            '_method': 'PUT',
+          },
+        ),
+      ).called(1);
     });
 
     group('getFamilyMembers', () {
