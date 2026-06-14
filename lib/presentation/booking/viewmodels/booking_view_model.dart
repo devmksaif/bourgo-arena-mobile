@@ -62,6 +62,8 @@ class BookingViewModel extends BaseViewModel {
   bool _hasExistingBooking = false;
   String? _existingPaymentUrl;
   String? _availabilityErrorMessage;
+  final Set<String> _unavailableSlotIds = {};
+  int _slotCheckGeneration = 0;
 
   /// Creates a new [BookingViewModel] instance.
   BookingViewModel({
@@ -170,6 +172,7 @@ class BookingViewModel extends BaseViewModel {
   bool get hasExistingBooking => _hasExistingBooking;
   String? get existingPaymentUrl => _existingPaymentUrl;
   String? get availabilityErrorMessage => _availabilityErrorMessage;
+  Set<String> get unavailableSlotIds => _unavailableSlotIds;
   int get projectedPoints {
     if (_paymentMethod == AppConstants.paymentMethodWalletId) {
       return 0;
@@ -467,6 +470,7 @@ class BookingViewModel extends BaseViewModel {
           developer.log(
             'BookingViewModel: Loaded ${_availableSlots.length} slots for ${activity.id}',
           );
+          _checkSlotAvailability(slots);
         },
         failure: (failure) {
           setErrorMessage('slots_loading_failed');
@@ -486,6 +490,32 @@ class BookingViewModel extends BaseViewModel {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _checkSlotAvailability(List<TimeSlot> slots) async {
+    final generation = ++_slotCheckGeneration;
+    _unavailableSlotIds.clear();
+    final selectedDow = _selectedDate.weekday % 7;
+    final ids = slots
+        .where((s) =>
+            s.id != null &&
+            (s.dayOfWeek == null || s.dayOfWeek == selectedDow))
+        .map((s) => s.id!)
+        .toList();
+    if (ids.isEmpty) return;
+    final dateStr = _selectedDate.toIso8601String().split('T')[0];
+    final results = await Future.wait(
+      ids.map((id) => _checkAvailabilityUseCase(id, dateStr)),
+    );
+    if (generation != _slotCheckGeneration) return;
+    for (var i = 0; i < ids.length; i++) {
+      final available = results[i].fold(
+        onSuccess: (a) => a,
+        onFailure: (_) => true,
+      );
+      if (!available) _unavailableSlotIds.add(ids[i]);
+    }
+    notifyListeners();
   }
 
   Future<void> _initializeFamilyContext() async {

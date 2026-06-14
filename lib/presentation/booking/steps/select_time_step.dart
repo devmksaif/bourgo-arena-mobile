@@ -90,6 +90,7 @@ class SelectTimeStep extends StatelessWidget {
                   slots: entry.value,
                   selectedSlotId: viewModel.selectedSlot?.id,
                   reservedSlotIds: viewModel.reservedSlotIds,
+                  unavailableSlotIds: viewModel.unavailableSlotIds,
                   onSelectSlot: viewModel.selectSlot,
                 ),
             ],
@@ -208,6 +209,7 @@ class _DaySection extends StatelessWidget {
   final List<TimeSlot> slots;
   final String? selectedSlotId;
   final Set<String> reservedSlotIds;
+  final Set<String> unavailableSlotIds;
   final void Function(TimeSlot) onSelectSlot;
 
   const _DaySection({
@@ -215,6 +217,7 @@ class _DaySection extends StatelessWidget {
     required this.slots,
     required this.selectedSlotId,
     required this.reservedSlotIds,
+    required this.unavailableSlotIds,
     required this.onSelectSlot,
   });
 
@@ -245,6 +248,8 @@ class _DaySection extends StatelessWidget {
             isSelected: selectedSlotId == slot.id,
             isReservedByUser:
                 slot.id != null && reservedSlotIds.contains(slot.id),
+            isReservedByOther:
+                slot.id != null && unavailableSlotIds.contains(slot.id),
             onTap: () => onSelectSlot(slot),
           ),
         ),
@@ -260,6 +265,9 @@ class _SlotTile extends StatelessWidget {
 
   /// True when this slot is already reserved by the current user.
   final bool isReservedByUser;
+
+  /// True when this slot is reserved by another user (via check-availability).
+  final bool isReservedByOther;
   final VoidCallback onTap;
 
   const _SlotTile({
@@ -267,6 +275,7 @@ class _SlotTile extends StatelessWidget {
     required this.slot,
     required this.isSelected,
     required this.isReservedByUser,
+    required this.isReservedByOther,
     required this.onTap,
   });
 
@@ -285,9 +294,9 @@ class _SlotTile extends StatelessWidget {
     // unavailable for selection (even if capacity allows more bookings).
     final isFullyBooked =
         !isReservedByUser && (slot.isFullyBooked || !slot.available);
-    final isDisabled = isReservedByUser || isFullyBooked;
+    final isUnavailable = isReservedByUser || isReservedByOther || isFullyBooked;
 
-    // Amber tint for "reserved by you", muted grey for fully booked.
+    // Amber tint for "reserved by you", muted grey for fully booked / reserved by other.
     final reservedByUserColor = theme.brightness == Brightness.dark
         ? const Color(0xFFFFF8E1)
         : const Color(0xFFFFF3E0);
@@ -295,7 +304,7 @@ class _SlotTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
-        onTap: isDisabled ? null : onTap,
+        onTap: isUnavailable ? null : onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
@@ -305,7 +314,7 @@ class _SlotTile extends StatelessWidget {
                 ? theme.colorScheme.primary.withValues(alpha: 0.12)
                 : isReservedByUser
                 ? reservedByUserColor.withValues(alpha: 0.45)
-                : isFullyBooked
+                : isUnavailable
                 ? theme.colorScheme.surfaceContainerHighest.withValues(
                     alpha: 0.4,
                   )
@@ -316,7 +325,7 @@ class _SlotTile extends StatelessWidget {
                   ? theme.colorScheme.primary
                   : isReservedByUser
                   ? const Color(0xFFFFB300).withValues(alpha: 0.5)
-                  : isFullyBooked
+                  : isUnavailable
                   ? appColors.bgBorder.withValues(alpha: 0.5)
                   : appColors.bgBorder,
               width: isSelected ? 1.5 : 1,
@@ -332,7 +341,7 @@ class _SlotTile extends StatelessWidget {
                       ? theme.colorScheme.primary
                       : isReservedByUser
                       ? const Color(0xFFFFB300).withValues(alpha: 0.18)
-                      : isFullyBooked
+                      : isUnavailable
                       ? theme.colorScheme.surfaceContainerHighest
                       : theme.colorScheme.primaryContainer.withValues(
                           alpha: 0.3,
@@ -344,6 +353,8 @@ class _SlotTile extends StatelessWidget {
                       ? Symbols.check_circle
                       : isReservedByUser
                       ? Symbols.lock
+                      : isReservedByOther
+                      ? Symbols.event_busy
                       : isFullyBooked
                       ? Symbols.event_busy
                       : Symbols.schedule,
@@ -352,7 +363,7 @@ class _SlotTile extends StatelessWidget {
                       ? theme.colorScheme.onPrimary
                       : isReservedByUser
                       ? const Color(0xFFFFB300)
-                      : isFullyBooked
+                      : isUnavailable
                       ? theme.colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.4,
                         )
@@ -368,11 +379,7 @@ class _SlotTile extends StatelessWidget {
                       '$startFormatted - $endFormatted',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: isReservedByUser
-                            ? theme.colorScheme.onSurfaceVariant.withValues(
-                                alpha: 0.6,
-                              )
-                            : isFullyBooked
+                        color: isUnavailable
                             ? theme.colorScheme.onSurfaceVariant.withValues(
                                 alpha: 0.5,
                               )
@@ -384,7 +391,7 @@ class _SlotTile extends StatelessWidget {
                       Text(
                         '${slot.durationMinutes} min',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: isDisabled
+                          color: isUnavailable
                               ? theme.colorScheme.onSurfaceVariant.withValues(
                                   alpha: 0.35,
                                 )
@@ -413,6 +420,28 @@ class _SlotTile extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFFFFB300),
                       letterSpacing: 0.8,
+                    ),
+                  ),
+                )
+              else if (isReservedByOther)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.5,
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'INDISPONIBLE',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
                     ),
                   ),
                 )
