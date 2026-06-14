@@ -329,6 +329,8 @@
   "profileOtpCodeLabel": "OTP Code",
   "profileOtpCodeHint": "000000",
   "bookingPointsToEarned": "Points to be earned",
+  "bookingDoubleBookConfirmed": "You already have a confirmed booking for this slot.",
+  "bookingSlotUnavailable": "This slot is no longer available.",
   "courseFull": "FULL",
   "courseRemaining": "{remaining} LEFT",
   "@courseRemaining": {

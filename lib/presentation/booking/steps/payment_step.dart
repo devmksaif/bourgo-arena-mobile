@@ -78,11 +78,42 @@ class _PaymentStepState extends State<PaymentStep> {
     }
 
     if (!success) {
+      final viewModel = widget.viewModel;
+
+      // Scenario A: already confirmed booking
+      if (viewModel.hasExistingBooking) {
+        setState(() {
+          _isProcessing = false;
+          _konnectState = _KonnectPaymentState.idle;
+          _errorMessage =
+              AppLocalizations.of(context)!.bookingDoubleBookConfirmed;
+        });
+        return;
+      }
+
+      // Scenario B: pending reservation — navigate to complete existing payment
+      if (viewModel.existingPaymentUrl != null) {
+        _isProcessing = false;
+        _openExistingPayment(viewModel.existingPaymentUrl!);
+        return;
+      }
+
+      // Slot no longer available (pre-flight check)
+      if (viewModel.availabilityErrorMessage != null) {
+        setState(() {
+          _isProcessing = false;
+          _konnectState = _KonnectPaymentState.idle;
+          _errorMessage =
+              AppLocalizations.of(context)!.bookingSlotUnavailable;
+        });
+        return;
+      }
+
       setState(() {
         _isProcessing = false;
         _konnectState = _KonnectPaymentState.failed;
         _errorMessage =
-            widget.viewModel.errorMessage ??
+            viewModel.errorMessage ??
             AppLocalizations.of(context)!.paymentErrorGeneric;
       });
       return;
@@ -133,6 +164,16 @@ class _PaymentStepState extends State<PaymentStep> {
         depositPaymentId: widget.viewModel.depositPaymentId,
       );
     }
+  }
+
+  /// Opens an existing payment URL for a pending reservation (Scenario B).
+  void _openExistingPayment(String paymentUrl) {
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PaymentWebViewScreen(paymentUrl: paymentUrl),
+      ),
+    );
   }
 
   /// Pays using loyalty points — no WebView needed.

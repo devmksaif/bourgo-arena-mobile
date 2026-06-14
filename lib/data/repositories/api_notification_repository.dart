@@ -77,4 +77,23 @@ class ApiNotificationRepository implements NotificationRepository {
       return const Success(null);
     });
   }
+
+  @override
+  Future<Result<int, Failure>> getUnreadCount() {
+    if (!_apiClient.hasToken) {
+      return Future.value(const Success(0));
+    }
+    return executeApiCall(() async {
+      final response =
+          await _apiClient.get(
+                '/notifications/unread-count',
+                fullResponse: true,
+                skipAuthError: true,
+              )
+              as Map<String, dynamic>;
+      final data = response['data'] as Map<String, dynamic>?;
+      final count = (data?['count'] as num?)?.toInt() ?? 0;
+      return Success(count);
+    });
+  }
 }

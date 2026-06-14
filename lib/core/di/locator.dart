@@ -74,6 +74,7 @@ import 'package:bourgo_arena_mobile/domain/usecases/booking/get_ongoing_reservat
 import 'package:bourgo_arena_mobile/domain/usecases/booking/get_reservation_history_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/make_reservation_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/get_reservation_slots_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/booking/check_availability_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_course_sessions_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_session_booking_use_case.dart';
@@ -87,6 +88,7 @@ import 'package:bourgo_arena_mobile/domain/usecases/event/get_my_events_use_case
 import 'package:bourgo_arena_mobile/domain/usecases/pricing/get_contextual_price_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/device/register_device_token_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/notification/get_notifications_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/notification/get_unread_notification_count_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/notification/mark_notifications_read_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/settings/complete_language_selection_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/settings/get_locale_use_case.dart';
@@ -290,7 +292,11 @@ Future<void> initLocator() async {
   locator.registerLazySingleton(() => GetCourseSessionsUseCase(locator()));
   locator.registerLazySingleton(() => GetSessionBookingUseCase(locator()));
   locator.registerLazySingleton(() => GetReservationSlotsUseCase(locator()));
+  locator.registerLazySingleton(() => CheckAvailabilityUseCase(locator()));
   locator.registerLazySingleton(() => GetNotificationsUseCase(locator()));
+  locator.registerLazySingleton(
+    () => GetUnreadNotificationCountUseCase(locator()),
+  );
   locator.registerLazySingleton(() => MarkNotificationsReadUseCase(locator()));
   locator.registerLazySingleton(() => SearchUseCase(locator()));
   locator.registerLazySingleton(() => GetUserProfileUseCase(locator()));

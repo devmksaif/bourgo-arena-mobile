@@ -326,6 +326,8 @@
   "profileOtpCodeLabel": "Code OTP",
   "profileOtpCodeHint": "000000",
   "bookingPointsToEarned": "Points à gagner",
+  "bookingDoubleBookConfirmed": "Vous avez déjà une réservation confirmée pour ce créneau.",
+  "bookingSlotUnavailable": "Ce créneau n'est plus disponible.",
   "courseFull": "COMPLET",
   "courseRemaining": "{remaining} RESTANT",
   "@courseRemaining": {

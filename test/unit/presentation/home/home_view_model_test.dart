@@ -3,6 +3,7 @@ import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/notification/get_unread_notification_count_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
 import 'package:bourgo_arena_mobile/domain/entities/service.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_case.dart';
@@ -25,6 +26,9 @@ class _MockGetServicesUseCase extends Mock implements GetServicesUseCase {}
 
 class _MockGetEventsUseCase extends Mock implements GetEventsUseCase {}
 
+class _MockGetUnreadNotificationCountUseCase extends Mock
+    implements GetUnreadNotificationCountUseCase {}
+
 class _MockAuthStateNotifier extends Mock implements AuthStateNotifier {}
 
 void main() {
@@ -32,6 +36,7 @@ void main() {
   late _MockGetCoursesUseCase mockGetCourses;
   late _MockGetServicesUseCase mockGetServices;
   late _MockGetEventsUseCase mockGetEvents;
+  late _MockGetUnreadNotificationCountUseCase mockGetUnreadNotificationCount;
   late _MockAuthStateNotifier mockAuthStateNotifier;
   late HomeViewModel viewModel;
 
@@ -71,16 +76,22 @@ void main() {
     mockGetCourses = _MockGetCoursesUseCase();
     mockGetEvents = _MockGetEventsUseCase();
     mockGetServices = _MockGetServicesUseCase();
+    mockGetUnreadNotificationCount = _MockGetUnreadNotificationCountUseCase();
     mockAuthStateNotifier = _MockAuthStateNotifier();
 
     when(() => mockAuthStateNotifier.isAuthenticated).thenReturn(true);
     locator.registerSingleton<AuthStateNotifier>(mockAuthStateNotifier);
+
+    when(
+      () => mockGetUnreadNotificationCount(),
+    ).thenAnswer((_) async => const Success(0));
 
     viewModel = HomeViewModel(
       getActivitiesUseCase: mockGetActivities,
       getCoursesUseCase: mockGetCourses,
       getServicesUseCase: mockGetServices,
       getEventsUseCase: mockGetEvents,
+      getUnreadNotificationCountUseCase: mockGetUnreadNotificationCount,
     );
   });
 

@@ -198,6 +198,27 @@ class ApiReservationRepository implements ReservationRepository {
   }
 
   @override
+  Future<Result<bool, Failure>> checkAvailability(
+    String activitySessionId,
+    String date,
+  ) {
+    return executeApiCall(() async {
+      final response =
+          await _apiClient.get(
+                '/reservations/check-availability',
+                queryParameters: {
+                  'activity_session_id': activitySessionId,
+                  'date': date,
+                },
+              )
+              as Map<String, dynamic>;
+      final data = response['data'] as Map<String, dynamic>? ?? {};
+      final available = data['available'] as bool? ?? false;
+      return Result.success(available);
+    });
+  }
+
+  @override
   Future<Result<List<TimeSlot>, Failure>> getReservationSlots(String date) {
     return executeApiCall(() async {
       final response =

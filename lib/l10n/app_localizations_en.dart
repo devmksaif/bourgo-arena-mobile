@@ -929,6 +929,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingPointsToEarned => 'Points to be earned';
 
   @override
+  String get bookingDoubleBookConfirmed =>
+      'You already have a confirmed booking for this slot.';
+
+  @override
+  String get bookingSlotUnavailable => 'This slot is no longer available.';
+
+  @override
   String get courseFull => 'FULL';
 
   @override

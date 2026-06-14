@@ -12,4 +12,7 @@ abstract interface class NotificationRepository {
 
   /// Marks all unread notifications for the current user as read.
   Future<Result<void, Failure>> markAllAsRead();
+
+  /// Retrieves the count of unread notifications.
+  Future<Result<int, Failure>> getUnreadCount();
 }

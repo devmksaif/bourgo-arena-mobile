@@ -38,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
       getCoursesUseCase: locator(),
       getServicesUseCase: locator(),
       getEventsUseCase: locator(),
+      getUnreadNotificationCountUseCase: locator(),
     );
     _viewModel.loadHomeData();
   }
@@ -88,13 +89,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Symbols.search),
                 tooltip: AppLocalizations.of(context)!.homeGlobalSearchTooltip,
               ),
-              IconButton(
-                onPressed: () {
-                  if (ensureAuthenticated(context)) {
-                    context.push('/notifications');
-                  }
-                },
-                icon: const Icon(Symbols.notifications),
+              Badge(
+                isLabelVisible: _viewModel.unreadNotificationCount > 0,
+                label: Text(
+                  '${_viewModel.unreadNotificationCount}',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    height: 1,
+                  ),
+                ),
+                child: IconButton(
+                  onPressed: () {
+                    if (ensureAuthenticated(context)) {
+                      context.push('/notifications');
+                    }
+                  },
+                  icon: const Icon(Symbols.notifications),
+                ),
               ),
             ],
           ),

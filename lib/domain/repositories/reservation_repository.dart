@@ -49,4 +49,11 @@ abstract interface class ReservationRepository {
 
   /// Retrieves available time slots across activities for a given [date].
   Future<Result<List<TimeSlot>, Failure>> getReservationSlots(String date);
+
+  /// Pre-flight check before making a reservation.
+  /// Returns true if the slot is available for booking on the given [date].
+  Future<Result<bool, Failure>> checkAvailability(
+    String activitySessionId,
+    String date,
+  );
 }

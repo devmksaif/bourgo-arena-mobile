@@ -934,6 +934,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bookingPointsToEarned => 'Points à gagner';
 
   @override
+  String get bookingDoubleBookConfirmed =>
+      'Vous avez déjà une réservation confirmée pour ce créneau.';
+
+  @override
+  String get bookingSlotUnavailable => 'Ce créneau n\'est plus disponible.';
+
+  @override
   String get courseFull => 'COMPLET';
 
   @override

@@ -7,6 +7,7 @@ import 'package:bourgo_arena_mobile/domain/entities/service.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/notification/get_unread_notification_count_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 
@@ -15,6 +16,7 @@ class HomeViewModel extends BaseViewModel {
   final GetCoursesUseCase _getCoursesUseCase;
   final GetServicesUseCase _getServicesUseCase;
   final GetEventsUseCase _getEventsUseCase;
+  final GetUnreadNotificationCountUseCase _getUnreadNotificationCountUseCase;
 
   bool _isDisposed = false;
 
@@ -23,10 +25,12 @@ class HomeViewModel extends BaseViewModel {
     required GetCoursesUseCase getCoursesUseCase,
     required GetServicesUseCase getServicesUseCase,
     required GetEventsUseCase getEventsUseCase,
+    required GetUnreadNotificationCountUseCase getUnreadNotificationCountUseCase,
   }) : _getActivitiesUseCase = getActivitiesUseCase,
        _getCoursesUseCase = getCoursesUseCase,
        _getServicesUseCase = getServicesUseCase,
-       _getEventsUseCase = getEventsUseCase;
+       _getEventsUseCase = getEventsUseCase,
+       _getUnreadNotificationCountUseCase = getUnreadNotificationCountUseCase;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -59,6 +63,9 @@ class HomeViewModel extends BaseViewModel {
   String? _servicesError;
   String? get servicesError => _servicesError;
 
+  int _unreadNotificationCount = 0;
+  int get unreadNotificationCount => _unreadNotificationCount;
+
   Future<void> loadHomeData() async {
     if (_isDisposed) return;
     if (!locator<AuthStateNotifier>().isAuthenticated) {
@@ -75,6 +82,7 @@ class HomeViewModel extends BaseViewModel {
       _loadCourses(),
       _loadActivities(),
       _loadServices(),
+      _loadUnreadNotificationCount(),
     ]);
 
     if (!_isDisposed) {
@@ -156,6 +164,19 @@ class HomeViewModel extends BaseViewModel {
       },
     );
     _servicesLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> _loadUnreadNotificationCount() async {
+    if (!locator<AuthStateNotifier>().isAuthenticated) return;
+    final result = await _getUnreadNotificationCountUseCase();
+    if (_isDisposed) return;
+    result.when(
+      success: (count) {
+        _unreadNotificationCount = count;
+      },
+      failure: (_) {},
+    );
     notifyListeners();
   }
 

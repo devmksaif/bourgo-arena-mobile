@@ -4,6 +4,7 @@ import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_time_slots_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/cancel_booking_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/booking/check_availability_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/get_user_bookings_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/make_reservation_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
@@ -47,6 +48,7 @@ class _BookingFlowScreenState extends State<BookingFlowScreen> {
           getActivitiesUseCase: locator<GetActivitiesUseCase>(),
           getTimeSlotsUseCase: locator<GetTimeSlotsUseCase>(),
           getUserBookingsUseCase: locator<GetUserBookingsUseCase>(),
+          checkAvailabilityUseCase: locator<CheckAvailabilityUseCase>(),
           makeReservationUseCase: locator<MakeReservationUseCase>(),
           cancelBookingUseCase: locator<CancelBookingUseCase>(),
           getFamilyMembersUseCase: locator<GetFamilyMembersUseCase>(),

@@ -1,6 +1,7 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
+import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/domain/entities/family_member.dart';
 import 'package:bourgo_arena_mobile/domain/entities/member_tier.dart';
@@ -9,8 +10,10 @@ import 'package:bourgo_arena_mobile/domain/entities/reservation.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_time_slots_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/cancel_booking_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/booking/check_availability_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/get_user_bookings_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/make_reservation_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/get_child_reservations_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/get_member_tier_use_case.dart';
@@ -24,6 +27,7 @@ class BookingViewModel extends BaseViewModel {
   final GetActivitiesUseCase _getActivitiesUseCase;
   final GetTimeSlotsUseCase _getTimeSlotsUseCase;
   final GetUserBookingsUseCase _getUserBookingsUseCase;
+  final CheckAvailabilityUseCase _checkAvailabilityUseCase;
   final MakeReservationUseCase _makeReservationUseCase;
   final CancelBookingUseCase _cancelBookingUseCase;
   final GetFamilyMembersUseCase _getFamilyMembersUseCase;
@@ -55,11 +59,16 @@ class BookingViewModel extends BaseViewModel {
   int? _depositPaymentId;
   String? _createdReservationId;
 
+  bool _hasExistingBooking = false;
+  String? _existingPaymentUrl;
+  String? _availabilityErrorMessage;
+
   /// Creates a new [BookingViewModel] instance.
   BookingViewModel({
     required GetActivitiesUseCase getActivitiesUseCase,
     required GetTimeSlotsUseCase getTimeSlotsUseCase,
     required GetUserBookingsUseCase getUserBookingsUseCase,
+    required CheckAvailabilityUseCase checkAvailabilityUseCase,
     required MakeReservationUseCase makeReservationUseCase,
     required CancelBookingUseCase cancelBookingUseCase,
     required GetFamilyMembersUseCase getFamilyMembersUseCase,
@@ -72,6 +81,7 @@ class BookingViewModel extends BaseViewModel {
   }) : _getActivitiesUseCase = getActivitiesUseCase,
        _getTimeSlotsUseCase = getTimeSlotsUseCase,
        _getUserBookingsUseCase = getUserBookingsUseCase,
+       _checkAvailabilityUseCase = checkAvailabilityUseCase,
        _makeReservationUseCase = makeReservationUseCase,
        _cancelBookingUseCase = cancelBookingUseCase,
        _getFamilyMembersUseCase = getFamilyMembersUseCase,
@@ -156,6 +166,10 @@ class BookingViewModel extends BaseViewModel {
   int? get depositPaymentId => _depositPaymentId;
   String? get createdReservationId => _createdReservationId;
   bool get requiresDeposit => _depositUrl != null;
+
+  bool get hasExistingBooking => _hasExistingBooking;
+  String? get existingPaymentUrl => _existingPaymentUrl;
+  String? get availabilityErrorMessage => _availabilityErrorMessage;
   int get projectedPoints {
     if (_paymentMethod == AppConstants.paymentMethodWalletId) {
       return 0;
@@ -324,7 +338,27 @@ class BookingViewModel extends BaseViewModel {
     _depositUrl = null;
     _depositPaymentId = null;
     _createdReservationId = null;
+    _hasExistingBooking = false;
+    _existingPaymentUrl = null;
+    _availabilityErrorMessage = null;
     notifyListeners();
+
+    final dateStr = _selectedDate.toIso8601String().split('T')[0];
+
+    // Pre-flight check — ensure the slot is available before creating a reservation
+    final availability = slot.id != null
+        ? await _checkAvailabilityUseCase(slot.id!, dateStr)
+        : Result.success(true);
+    final isAvailable = availability.fold(
+      onSuccess: (available) => available,
+      onFailure: (_) => true, // if check fails, proceed and let POST handle it
+    );
+    if (!isAvailable) {
+      _availabilityErrorMessage = 'This slot is no longer available.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
 
     final reservation = Reservation(
       id: '',
@@ -332,7 +366,7 @@ class BookingViewModel extends BaseViewModel {
       activitySlotId: slot.id,
       activityTitle: activity.category,
       memberId: member?.id,
-      date: _selectedDate.toIso8601String().split('T')[0],
+      date: dateStr,
       time: slot.time,
       duration: activity.id == 'padel-1' ? '90 min' : '60 min',
       price: depositAmount,
@@ -362,7 +396,28 @@ class BookingViewModel extends BaseViewModel {
         }
       },
       failure: (failure) {
-        setErrorMessage(failure.message);
+        // Handle specific double-booking validation errors from the backend
+        if (failure is ValidationFailure && failure.errors != null) {
+          final errors = failure.errors!;
+          final messages = errors['activity_session_id'] ?? [];
+          final combined = messages.join(' ').toLowerCase();
+
+          if (combined.contains('confirmed booking')) {
+            _hasExistingBooking = true;
+            setErrorMessage(
+              'You already have a confirmed booking for this slot.',
+            );
+          } else if (combined.contains('pending reservation')) {
+            _existingPaymentUrl = _depositUrl;
+            setErrorMessage(
+              'You have a pending reservation. Please complete payment first.',
+            );
+          } else {
+            setErrorMessage(failure.message);
+          }
+        } else {
+          setErrorMessage(failure.message);
+        }
         developer.log('Error making reservation: ${failure.message}');
       },
     );

@@ -1844,6 +1844,18 @@ abstract class AppLocalizations {
   /// **'Points à gagner'**
   String get bookingPointsToEarned;
 
+  /// No description provided for @bookingDoubleBookConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà une réservation confirmée pour ce créneau.'**
+  String get bookingDoubleBookConfirmed;
+
+  /// No description provided for @bookingSlotUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce créneau n\'est plus disponible.'**
+  String get bookingSlotUnavailable;
+
   /// No description provided for @courseFull.
   ///
   /// In fr, this message translates to:
