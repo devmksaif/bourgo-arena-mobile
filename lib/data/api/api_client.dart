@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bourgo_arena_mobile/data/api/api_exceptions.dart';
 import 'package:bourgo_arena_mobile/core/config/app_config.dart';
 import 'package:bourgo_arena_mobile/core/utils/device_identity_storage.dart';
+import 'package:flutter/foundation.dart';
+import 'package:cross_file/cross_file.dart';
 import 'dart:developer' as developer;
 
 /// A central client for making HTTP requests to the Laravel backend.
@@ -103,7 +105,11 @@ class ApiClient {
           developer.log('Headers: $loggedHeaders');
 
           if (options.data != null) {
-            developer.log('Body: ${jsonEncode(options.data)}');
+            if (options.data is FormData) {
+              developer.log('Body: [FormData]');
+            } else {
+              developer.log('Body: ${jsonEncode(options.data)}');
+            }
           }
           return handler.next(options);
         },
@@ -265,6 +271,7 @@ class ApiClient {
     String path, {
     required String fileFieldName,
     required String filePath,
+    Uint8List? fileBytes,
     Map<String, dynamic>? extraFields,
     bool fullResponse = false,
     bool skipAuthError = false,
@@ -274,14 +281,34 @@ class ApiClient {
   }) async {
     try {
       final normalizedPath = path.startsWith('/') ? path : '/$path';
-      final formData = FormData.fromMap({
-        fileFieldName: await MultipartFile.fromFile(filePath),
-        ...?extraFields,
-      });
+
+      MultipartFile file;
+      if (fileBytes != null) {
+        file = MultipartFile.fromBytes(
+          fileBytes,
+          filename: 'upload.jpg',
+          contentType: DioMediaType('image', 'jpeg'),
+        );
+      } else if (kIsWeb) {
+        // On web, the filePath is usually a blob URL from image_picker
+        final bytes = await XFile(filePath).readAsBytes();
+        file = MultipartFile.fromBytes(
+          bytes,
+          filename: 'upload.jpg',
+          contentType: DioMediaType('image', 'jpeg'),
+        );
+      } else {
+        file = await MultipartFile.fromFile(filePath);
+      }
+
+      final formData = FormData.fromMap({fileFieldName: file, ...?extraFields});
       final response = await _dio.post(
         normalizedPath,
         data: formData,
         options: Options(
+          headers: {
+            'Accept': 'application/json',
+          },
           extra: {
             'includeAuth': includeAuth,
             'useSanctumOnly': useSanctumOnly,

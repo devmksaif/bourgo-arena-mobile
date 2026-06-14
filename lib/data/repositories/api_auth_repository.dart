@@ -9,6 +9,7 @@ import 'package:bourgo_arena_mobile/data/mappers/verification_mapper.dart';
 import 'package:bourgo_arena_mobile/data/models/member_tier_model.dart';
 import 'package:bourgo_arena_mobile/data/models/user_profile_model.dart';
 import 'package:bourgo_arena_mobile/data/models/verification_status_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bourgo_arena_mobile/domain/core/app_error_code.dart';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
@@ -880,7 +881,10 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<AuthSession, Failure>> uploadAvatar(String filePath) async {
+  Future<Result<AuthSession, Failure>> uploadAvatar(
+    String filePath, {
+    Uint8List? fileBytes,
+  }) async {
     if (!_apiClient.hasToken) {
       return FailureResult(
         AuthFailure(AppErrorCode.invalidCredentials, 'Guest user'),
@@ -892,6 +896,7 @@ class ApiAuthRepository implements AuthRepository {
                 '/member/profile/avatar',
                 fileFieldName: 'avatar',
                 filePath: filePath,
+                fileBytes: fileBytes,
               )
               as Map<String, dynamic>;
 

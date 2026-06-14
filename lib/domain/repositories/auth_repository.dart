@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/auth_session.dart';
 import 'package:bourgo_arena_mobile/domain/entities/otp_delivery_method.dart';
 import 'package:bourgo_arena_mobile/domain/entities/user.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bourgo_arena_mobile/domain/entities/verification_status.dart';
 
 /// Interface for authentication operations.
@@ -89,7 +92,10 @@ abstract interface class AuthRepository {
   Future<Result<AuthSession, Failure>> getUserProfile();
 
   /// Uploads a profile avatar image file.
-  Future<Result<AuthSession, Failure>> uploadAvatar(String filePath);
+  Future<Result<AuthSession, Failure>> uploadAvatar(
+    String filePath, {
+    Uint8List? fileBytes,
+  });
 
   /// Deletes the current profile avatar.
   Future<Result<AuthSession, Failure>> deleteAvatar();

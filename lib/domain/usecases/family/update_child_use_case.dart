@@ -1,4 +1,5 @@
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/child_profile.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/family_repository.dart';
@@ -17,6 +18,7 @@ class UpdateChildUseCase {
     required String gender,
     String? avatarUrl,
     String? avatarFilePath,
+    Uint8List? avatarBytes,
   }) {
     return _repository.updateChild(
       id: id,
@@ -26,6 +28,7 @@ class UpdateChildUseCase {
       gender: gender,
       avatarUrl: avatarUrl,
       avatarFilePath: avatarFilePath,
+      avatarBytes: avatarBytes,
     );
   }
 }

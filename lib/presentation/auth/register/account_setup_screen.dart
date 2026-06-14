@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/core/utils/haptic_utils.dart';
@@ -6,6 +7,7 @@ import '../../common/widgets/app_toast.dart';
 import 'package:bourgo_arena_mobile/domain/entities/auth_state.dart';
 import 'package:bourgo_arena_mobile/domain/entities/child_profile.dart';
 import 'package:bourgo_arena_mobile/domain/entities/user.dart';
+import 'package:bourgo_arena_mobile/domain/repositories/auth_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/auth/complete_registration_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/session_repository.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
@@ -17,6 +19,7 @@ import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:intl/intl.dart';
 
@@ -45,6 +48,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
   late final TextEditingController _birthDateController;
   String? _selectedGender;
   DateTime? _selectedBirthDate;
+  String? _avatarFilePath;
 
   @override
   void initState() {
@@ -197,6 +201,10 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
 
     result.fold(
       onSuccess: (_) {
+        if (_avatarFilePath != null) {
+          unawaited(locator<AuthRepository>().uploadAvatar(_avatarFilePath!));
+        }
+
         final currentState = authStateNotifier.state;
         final onboardingCompleted =
             authStateNotifier.session.verificationData?.onboardingCompleted ??
@@ -303,6 +311,145 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
     }
   }
 
+  void _showImagePickerOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Theme.of(ctx).extension<AppColors>()!.bgElevated,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        child: SafeArea(
+          child: Material(
+            color: Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 24),
+                  decoration: BoxDecoration(
+                    color: Theme.of(
+                      ctx,
+                    ).colorScheme.onSurface.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        ctx,
+                      ).colorScheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Symbols.camera_alt,
+                      color: Theme.of(ctx).colorScheme.primary,
+                      size: 22,
+                    ),
+                  ),
+                  title: Text(
+                    AppLocalizations.of(context)!.editProfileTakePhoto,
+                    style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAvatar(ImageSource.camera);
+                  },
+                ),
+                const SizedBox(height: 4),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        ctx,
+                      ).colorScheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Symbols.photo_library,
+                      color: Theme.of(ctx).colorScheme.primary,
+                      size: 22,
+                    ),
+                  ),
+                  title: Text(
+                    AppLocalizations.of(context)!.editProfileChoosePhoto,
+                    style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAvatar(ImageSource.gallery);
+                  },
+                ),
+                if (_avatarFilePath != null) ...[
+                  const SizedBox(height: 4),
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          ctx,
+                        ).colorScheme.error.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Symbols.delete,
+                        color: Theme.of(ctx).colorScheme.error,
+                        size: 22,
+                      ),
+                    ),
+                    title: Text(
+                      AppLocalizations.of(context)!.editProfileDeletePhoto,
+                      style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(ctx).colorScheme.error,
+                      ),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      setState(() => _avatarFilePath = null);
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAvatar(ImageSource source) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: source,
+      imageQuality: 85,
+      maxWidth: 1024,
+      maxHeight: 1024,
+    );
+    if (picked == null) return;
+    setState(() => _avatarFilePath = picked.path);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -348,14 +495,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
                             child: Column(
                               children: [
                                 InkWell(
-                                  onTap: () {
-                                    AppHaptics.light();
-                                    AppToast.show(
-                                      context,
-                                      l10n.commonImagePickerPlaceholder,
-                                      type: AppToastType.info,
-                                    );
-                                  },
+                                  onTap: _showImagePickerOptions,
                                   borderRadius: BorderRadius.circular(60),
                                   child: Stack(
                                     children: [
@@ -374,13 +514,22 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
                                             width: 2,
                                           ),
                                         ),
-                                        child: Icon(
-                                          Symbols.person,
-                                          size: 64,
-                                          color: theme
-                                              .colorScheme
-                                              .onSurfaceVariant
-                                              .withValues(alpha: 0.5),
+                                        child: ClipOval(
+                                          child: _avatarFilePath != null
+                                              ? Image.file(
+                                                  File(_avatarFilePath!),
+                                                  fit: BoxFit.cover,
+                                                  width: 120,
+                                                  height: 120,
+                                                )
+                                              : Icon(
+                                                  Symbols.person,
+                                                  size: 64,
+                                                  color: theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant
+                                                      .withValues(alpha: 0.5),
+                                                ),
                                         ),
                                       ),
                                       Positioned(

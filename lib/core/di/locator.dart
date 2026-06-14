@@ -113,6 +113,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 final locator = GetIt.instance;
 
@@ -136,11 +137,13 @@ Future<void> initLocator() async {
   );
 
   // Cache store
-  final cacheDir = await getApplicationDocumentsDirectory();
-  final cacheStore = HiveCacheStore(
-    cacheDir.path,
-    hiveBoxName: 'bourgo_api_cache',
-  );
+  CacheStore cacheStore;
+  if (kIsWeb) {
+    cacheStore = MemCacheStore();
+  } else {
+    final cacheDir = await getApplicationDocumentsDirectory();
+    cacheStore = HiveCacheStore(cacheDir.path, hiveBoxName: 'bourgo_api_cache');
+  }
 
   final cacheOptions = CacheOptions(
     store: cacheStore,

@@ -2,9 +2,7 @@ import 'package:bourgo_arena_mobile/domain/entities/user.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/auth_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/user/update_user_profile_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
-import 'package:bourgo_arena_mobile/core/di/locator.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/auth/send_otp_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/auth/verify_otp_use_case.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'dart:developer' as developer;
 
@@ -101,12 +99,15 @@ class EditProfileViewModel extends ChangeNotifier {
     }
   }
 
-  Future<bool> uploadAvatar(String filePath) async {
+  Future<bool> uploadAvatar(String filePath, {Uint8List? fileBytes}) async {
     _isUploadingAvatar = true;
     notifyListeners();
 
     try {
-      final result = await _authRepository.uploadAvatar(filePath);
+      final result = await _authRepository.uploadAvatar(
+        filePath,
+        fileBytes: fileBytes,
+      );
       return result.isSuccess;
     } catch (e, stackTrace) {
       developer.log('Error uploading avatar', error: e, stackTrace: stackTrace);
@@ -131,17 +132,5 @@ class EditProfileViewModel extends ChangeNotifier {
       _isUploadingAvatar = false;
       notifyListeners();
     }
-  }
-
-  Future<bool> sendOtp(String identifier) async {
-    final useCase = locator<SendOtpUseCase>();
-    final result = await useCase(identifier);
-    return result.isSuccess;
-  }
-
-  Future<bool> verifyOtp(String identifier, String otp) async {
-    final useCase = locator<VerifyOtpUseCase>();
-    final result = await useCase(identifier, otp);
-    return result.fold(onSuccess: (val) => val, onFailure: (_) => false);
   }
 }

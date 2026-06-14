@@ -9,6 +9,7 @@ import 'package:bourgo_arena_mobile/domain/entities/family_member_profile.dart';
 import 'package:bourgo_arena_mobile/domain/entities/reservation.dart';
 import 'package:bourgo_arena_mobile/domain/entities/schedule_item.dart';
 import 'package:bourgo_arena_mobile/domain/entities/subscription.dart';
+import 'package:flutter/foundation.dart';
 
 abstract interface class FamilyRepository {
   Future<Result<List<ChildProfile>, Failure>> getChildren();
@@ -20,8 +21,10 @@ abstract interface class FamilyRepository {
     required String gender,
     String? avatarUrl,
     String? avatarFilePath,
+    Uint8List? avatarBytes,
   });
 
+  /// Updates an existing child profile.
   Future<Result<ChildProfile, Failure>> updateChild({
     required String id,
     required String firstName,
@@ -30,6 +33,7 @@ abstract interface class FamilyRepository {
     required String gender,
     String? avatarUrl,
     String? avatarFilePath,
+    Uint8List? avatarBytes,
   });
 
   Future<Result<void, Failure>> removeChild(String id);

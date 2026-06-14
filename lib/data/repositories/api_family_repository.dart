@@ -27,6 +27,7 @@ import 'package:bourgo_arena_mobile/domain/entities/reservation.dart';
 import 'package:bourgo_arena_mobile/domain/entities/schedule_item.dart';
 import 'package:bourgo_arena_mobile/domain/entities/subscription.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/family_repository.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiFamilyRepository implements FamilyRepository {
   final ApiClient _apiClient;
@@ -62,6 +63,7 @@ class ApiFamilyRepository implements FamilyRepository {
     required String gender,
     String? avatarUrl,
     String? avatarFilePath,
+    Uint8List? avatarBytes,
   }) {
     return executeApiCall(() async {
       final birthDateStr = birthDate.toIso8601String().split('T').first;
@@ -72,6 +74,7 @@ class ApiFamilyRepository implements FamilyRepository {
                   '/family/children',
                   fileFieldName: 'avatar',
                   filePath: avatarFilePath,
+                  fileBytes: avatarBytes,
                   extraFields: {
                     'first_name': firstName,
                     'last_name': lastName,
@@ -107,6 +110,7 @@ class ApiFamilyRepository implements FamilyRepository {
     required String gender,
     String? avatarUrl,
     String? avatarFilePath,
+    Uint8List? avatarBytes,
   }) {
     return executeApiCall(() async {
       final birthDateStr = birthDate.toIso8601String().split('T').first;
@@ -117,6 +121,7 @@ class ApiFamilyRepository implements FamilyRepository {
                   '/family/children/$id',
                   fileFieldName: 'avatar',
                   filePath: avatarFilePath,
+                  fileBytes: avatarBytes,
                   extraFields: {
                     'first_name': firstName,
                     'last_name': lastName,

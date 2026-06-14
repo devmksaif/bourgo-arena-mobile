@@ -2,6 +2,8 @@ import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
 import 'package:bourgo_arena_mobile/domain/entities/child_profile.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/add_child_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/update_child_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/family/update_child_use_case.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'dart:developer' as developer;
 
@@ -18,6 +20,7 @@ class AddEditChildViewModel extends BaseViewModel {
   String? _selectedGender;
   DateTime? _selectedBirthDate;
   String? _avatarFilePath;
+  Uint8List? _avatarBytes;
   bool _isSubmitting = false;
 
   bool _hasFirstNameError = false;
@@ -49,8 +52,9 @@ class AddEditChildViewModel extends BaseViewModel {
   bool get hasGenderError => _hasGenderError;
   bool get hasBirthDateError => _hasBirthDateError;
 
-  void setAvatarFilePath(String? path) {
+  void setAvatarFilePath(String? path, {Uint8List? bytes}) {
     _avatarFilePath = path;
+    _avatarBytes = bytes;
     notifyListeners();
   }
 
@@ -108,6 +112,7 @@ class AddEditChildViewModel extends BaseViewModel {
               gender: _selectedGender!,
               birthDate: _selectedBirthDate!,
               avatarFilePath: _avatarFilePath,
+              avatarBytes: _avatarBytes,
             )
           : await _addChildUseCase.execute(
               firstName: firstName,
@@ -115,6 +120,7 @@ class AddEditChildViewModel extends BaseViewModel {
               gender: _selectedGender!,
               birthDate: _selectedBirthDate!,
               avatarFilePath: _avatarFilePath,
+              avatarBytes: _avatarBytes,
             );
 
       bool success = false;

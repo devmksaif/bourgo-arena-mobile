@@ -7,7 +7,7 @@ class AppConfig {
   /// Configured via --dart-define=BASE_URL=...
   static const String _rawBaseUrl = String.fromEnvironment(
     'BASE_URL',
-    defaultValue: 'http://192.168.1.47:8000/api/v1',
+    defaultValue: 'https://bourgo-arena.free.laravel.cloud/api/v1',
   );
 
   /// The base URL for the API.

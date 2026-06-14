@@ -362,7 +362,7 @@ class BookingViewModel extends BaseViewModel {
         }
       },
       failure: (failure) {
-        setErrorMessage('reservation_failed');
+        setErrorMessage(failure.message);
         developer.log('Error making reservation: ${failure.message}');
       },
     );

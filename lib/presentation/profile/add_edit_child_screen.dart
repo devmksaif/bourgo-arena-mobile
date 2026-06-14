@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:flutter/foundation.dart';
 
 /// Screen for adding/editing a child profile.
 class AddEditChildScreen extends StatefulWidget {
@@ -58,9 +59,10 @@ class _AddEditChildScreenState extends State<AddEditChildScreen> {
       maxWidth: 512,
       maxHeight: 512,
     );
-    if (picked != null) {
-      _viewModel.setAvatarFilePath(picked.path);
-    }
+    if (picked == null) return;
+
+    final bytes = kIsWeb ? await picked.readAsBytes() : null;
+    _viewModel.setAvatarFilePath(picked.path, bytes: bytes);
   }
 
   void _showAvatarOptions() {
@@ -511,12 +513,19 @@ class _AddEditChildScreenState extends State<AddEditChildScreen> {
             child:
                 _viewModel.avatarFilePath != null &&
                     _viewModel.avatarFilePath!.isNotEmpty
-                ? Image.file(
-                    File(_viewModel.avatarFilePath!),
-                    fit: BoxFit.cover,
-                    width: 100,
-                    height: 100,
-                  )
+                ? (kIsWeb
+                      ? Image.network(
+                          _viewModel.avatarFilePath!,
+                          fit: BoxFit.cover,
+                          width: 100,
+                          height: 100,
+                        )
+                      : Image.file(
+                          File(_viewModel.avatarFilePath!),
+                          fit: BoxFit.cover,
+                          width: 100,
+                          height: 100,
+                        ))
                 : _viewModel.child?.avatarUrl != null
                 ? Image.network(
                     _viewModel.child!.avatarUrl!,

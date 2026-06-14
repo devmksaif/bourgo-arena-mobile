@@ -307,10 +307,22 @@ class _PaymentStepState extends State<PaymentStep> {
       case _KonnectPaymentState.success:
         return const SizedBox.shrink();
       case _KonnectPaymentState.failed:
+        final message =
+            _errorMessage ?? AppLocalizations.of(context)!.paymentErrorGeneric;
+        final isInsufficientPoints = message.toLowerCase().contains(
+          'insufficient',
+        );
+        if (isInsufficientPoints) {
+          return _InsufficientPointsView(
+            message: message,
+            onRetry: () => setState(() {
+              _konnectState = _KonnectPaymentState.idle;
+              _errorMessage = null;
+            }),
+          );
+        }
         return _FailedView(
-          message:
-              _errorMessage ??
-              AppLocalizations.of(context)!.paymentErrorGeneric,
+          message: message,
           onRetry: () => setState(() {
             _konnectState = _KonnectPaymentState.idle;
             _errorMessage = null;
@@ -398,6 +410,80 @@ class _FailedView extends StatelessWidget {
               foregroundColor: theme.colorScheme.onSurface,
               minimumSize: const Size(double.infinity, 56),
               side: BorderSide(color: theme.colorScheme.outlineVariant),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: Text(
+              AppLocalizations.of(context)!.paymentTryAgain,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Full-screen insufficient points view — shows when loyalty balance is too low.
+class _InsufficientPointsView extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _InsufficientPointsView({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.tertiary.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Symbols.stars,
+              size: 52,
+              color: theme.colorScheme.tertiary,
+            ),
+          ),
+          const SizedBox(height: 32),
+          Text(
+            AppLocalizations.of(context)!.paymentFailedTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontFamily: AppConstants.displayFontFamily,
+              fontWeight: FontWeight.w900,
+              color: theme.colorScheme.tertiary,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 48),
+          ElevatedButton(
+            onPressed: onRetry,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.tertiaryContainer,
+              foregroundColor: theme.colorScheme.onTertiaryContainer,
+              minimumSize: const Size(double.infinity, 56),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),

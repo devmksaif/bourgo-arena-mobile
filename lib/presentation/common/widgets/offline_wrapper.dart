@@ -62,12 +62,14 @@ class _OfflineWrapperState extends State<OfflineWrapper> {
 
   Future<bool> _checkActualApiAccess() async {
     try {
-      final dio = Dio(BaseOptions(
-        baseUrl: locator<ApiClient>().baseUrl,
-        connectTimeout: const Duration(seconds: 5),
-        receiveTimeout: const Duration(seconds: 3),
-      ));
-      
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: locator<ApiClient>().baseUrl,
+          connectTimeout: const Duration(seconds: 5),
+          receiveTimeout: const Duration(seconds: 3),
+        ),
+      );
+
       // Ping the base URL to verify actual data access
       await dio.get('/');
       return true;
