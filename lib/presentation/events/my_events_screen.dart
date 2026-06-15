@@ -229,15 +229,15 @@ _EventTimeStatus _resolveEventTimeStatus(Event event) {
   }
 }
 
-(Color, String) _eventStatusStyle(_EventTimeStatus status, ThemeData theme) {
+(Color, String) _eventStatusStyle(_EventTimeStatus status, ThemeData theme, AppLocalizations l10n) {
   final appColors = theme.extension<AppColors>()!;
   switch (status) {
     case _EventTimeStatus.upcoming:
-      return (theme.colorScheme.primary, 'UPCOMING');
+      return (theme.colorScheme.primary, l10n.eventStatusUpcoming);
     case _EventTimeStatus.inProgress:
-      return (const Color(0xFFF59E0B), 'IN PROGRESS');
+      return (const Color(0xFFF59E0B), l10n.eventStatusInProgress);
     case _EventTimeStatus.completed:
-      return (appColors.statusSuccess, 'COMPLETED');
+      return (appColors.statusSuccess, l10n.eventStatusCompleted);
   }
 }
 
@@ -255,7 +255,8 @@ class _EventParticipantCard extends StatelessWidget {
     final name = event.name ?? '';
     final imageUrl = event.imageUrl;
     final eventTimeStatus = _resolveEventTimeStatus(event);
-    final (eventColor, eventLabel) = _eventStatusStyle(eventTimeStatus, theme);
+    final l10n = AppLocalizations.of(context)!;
+    final (eventColor, eventLabel) = _eventStatusStyle(eventTimeStatus, theme, l10n);
     final (pColor, pLabel) = _participantStatusStyle(participant.status, theme);
     final hasImage = imageUrl != null && imageUrl.isNotEmpty;
 
@@ -305,7 +306,7 @@ class _EventParticipantCard extends StatelessWidget {
                 if (participant.user?.name != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Participant: ${participant.user!.name}',
+                    l10n.eventsDetailParticipantLabel(participant.user!.name ?? ''),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontSize: 11,

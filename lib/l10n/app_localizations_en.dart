@@ -2391,4 +2391,218 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineRetryButton => 'Try Again';
-}
+  @override
+  String get homeGoodMorning => 'GOOD MORNING';
+
+  @override
+  String get homeGoodAfternoon => 'GOOD AFTERNOON';
+
+  @override
+  String get homeGoodEvening => 'GOOD EVENING';
+
+  @override
+  String get homeHeroTagline => 'Discover Your\nNext Challenge';
+
+  @override
+  String get homeEventFallback => 'EVENT';
+
+  @override
+  String get commonCurrency => 'TND';
+
+  @override
+  String get commonUnknown => 'Unknown';
+
+  @override
+  String get commonUnknownPlan => 'Unknown Plan';
+
+  @override
+  String commonDaysRemaining(Object days) => '$days days remaining';
+
+  @override
+  String get commonServiceFallback => 'SERVICE';
+
+  @override
+  String get commonGenericError => 'Something went wrong';
+
+  @override
+  String get commonSectionDescription => 'DESCRIPTION';
+
+  @override
+  String get commonTotal => 'TOTAL';
+
+  @override
+  String get commonBookNow => 'BOOK NOW';
+
+  @override
+  String get commonConfirm => 'CONFIRM';
+
+  @override
+  String get browseSearchCoursesHint => 'Search courses...';
+
+  @override
+  String get browseSearchActivitiesHint => 'Search activities...';
+
+  @override
+  String get browseSearchEventsHint => 'Search events...';
+
+  @override
+  String get editProfileUploadingLabel => 'UPLOAD';
+
+  @override
+  String get planDetailNotAvailable => 'Plan not available';
+
+  @override
+  String planDetailDurationDays(Object days) => '$days DAYS';
+
+  @override
+  String planDetailServiceLabel(Object name) => 'Service: $name';
+
+  @override
+  String planDetailPriceButton(Object action, Object price, Object currency) => '$action  —  $price $currency';
+
+  @override
+  String planDetailSubscriptionPeriod(Object price) => '$price/month';
+
+  @override
+  String get eventsDetailUnknownStatus => 'unknown';
+
+  @override
+  String eventsDetailRegisterTitleFor(Object name) => 'Register for $name';
+
+  @override
+  String eventsDetailWithdrawPrompt(Object name, Object event) => 'Withdraw $name from $event ?';
+
+  @override
+  String eventsDetailParticipantsFormat(Object count, Object max) => '$count / $max Participants';
+
+  @override
+  String eventsDetailDateRange(Object start, Object end) => '$start – $end';
+
+  @override
+  String eventsDetailParticipantLabel(Object name) => 'Participant: $name';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterAllServices => 'All Services';
+
+  @override
+  String get filterSports => 'Sports';
+
+  @override
+  String get filterWellbeing => 'Well-being';
+
+  @override
+  String get filterFootball => 'Football';
+
+  @override
+  String get filterPadel => 'Padel';
+
+  @override
+  String get filterTennis => 'Tennis';
+
+  @override
+  String get subscriptionStatusActive => 'ACTIVE';
+
+  @override
+  String get subscriptionStatusExpired => 'EXPIRED';
+
+  @override
+  String get subscriptionStatusCancelled => 'CANCELLED';
+
+  @override
+  String get subscriptionStatusPending => 'PENDING';
+
+  @override
+  String get reservationStatusConfirmed => 'CONFIRMED';
+
+  @override
+  String get reservationStatusPending => 'PENDING';
+
+  @override
+  String get reservationStatusCancelled => 'CANCELLED';
+
+  @override
+  String get eventStatusApproved => 'APPROVED';
+
+  @override
+  String get eventStatusRegistered => 'REGISTERED';
+
+  @override
+  String get eventStatusPending => 'PENDING';
+
+  @override
+  String get eventStatusWaitlisted => 'WAITLISTED';
+
+  @override
+  String get eventStatusWithdrawn => 'WITHDRAWN';
+
+  @override
+  String get eventStatusUpcoming => 'UPCOMING';
+
+  @override
+  String get eventStatusInProgress => 'IN PROGRESS';
+
+  @override
+  String get eventStatusCompleted => 'COMPLETED';
+
+  @override
+  String bookingPayDepositText(Object percent) => '$percent% Deposit';
+
+  @override
+  String paymentDepositButton(Object action, Object percent, Object price, Object currency) => '$action $percent% Deposit — $price $currency';
+
+  @override
+  String sessionTimeRange(Object start, Object end) => '$start - $end';
+
+  @override
+  String activityCapacity(Object capacity) => 'Capacity: $capacity';
+
+  @override
+  String serviceDetailStatPlans(Object count) => '$count plans';
+
+  @override
+  String serviceDetailStatCourses(Object count) => '$count courses';
+
+  @override
+  String serviceDetailStatEvents(Object count) => '$count events';
+
+  @override
+  String serviceDetailStatActivities(Object count) => '$count activities';
+
+  @override
+  String get paymentGatewayFidelity => 'Fidelity';
+
+  @override
+  String get paymentGatewayKonnect => 'Konnect';
+
+  @override
+  String get paymentGatewayFlouci => 'Flouci';
+
+  @override
+  String get paymentGatewayManual => 'Manual';
+
+  @override
+  String get paymentTypeSubscription => 'Subscription';
+
+  @override
+  String get paymentTypeReservationDeposit => 'Reservation Deposit';
+
+  @override
+  String get paymentTypeReservation => 'Reservation';
+
+  @override
+  String subscriptionFromDate(Object date) => 'From $date';
+
+  @override
+  String get childStatusUpcoming => 'UPCOMING';
+
+  @override
+  String get childStatusCompleted => 'COMPLETED';
+
+  @override
+  String get authOtpInvalidFormat => 'Invalid format. Please paste a 6-digit code.';
+
+  @override
+  String get authFieldsRequired => 'Please complete all fields';}

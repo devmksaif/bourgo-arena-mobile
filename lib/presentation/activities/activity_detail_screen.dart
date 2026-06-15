@@ -6,6 +6,7 @@ import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/core/utils/auth_utils.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/premium_network_image.dart';
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 
 class ActivityDetailScreen extends StatelessWidget {
   final Activity activity;
@@ -135,8 +136,8 @@ class ActivityDetailScreen extends StatelessWidget {
                       ],
                       if (activity.description.isNotEmpty) ...[
                         const SizedBox(height: 24),
-                        Text(
-                          'DESCRIPTION',
+                          Text(
+                            AppLocalizations.of(context)!.commonSectionDescription,
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -162,8 +163,8 @@ class ActivityDetailScreen extends StatelessWidget {
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'Capacity: ${activity.capacity}',
+                          Text(
+                            AppLocalizations.of(context)!.activityCapacity(activity.capacity!),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -316,14 +317,14 @@ class _ActivityBottomBookBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'TOTAL',
+                    AppLocalizations.of(context)!.commonTotal,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       letterSpacing: 0.5,
                     ),
                   ),
                   Text(
-                    '${price.toStringAsFixed(0)} TND',
+                    '${price.toStringAsFixed(0)} ${AppLocalizations.of(context)!.commonCurrency}',
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontFamily: AppConstants.displayFontFamily,
                       fontWeight: FontWeight.w900,
@@ -345,8 +346,8 @@ class _ActivityBottomBookBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'BOOK NOW',
+                child: Text(
+                  AppLocalizations.of(context)!.commonBookNow,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,

@@ -1,3 +1,4 @@
+import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -64,7 +65,7 @@ class PlanDetailNotFound extends StatelessWidget {
             Text(
               AppLocalizations.of(context)!.planDetailNotFound,
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontFamily: AppLocalizations.of(context)!.planDetailNotFound,
+                fontFamily: AppConstants.displayFontFamily,
                 fontWeight: FontWeight.w900,
                 color: theme.colorScheme.onSurfaceVariant,
               ),

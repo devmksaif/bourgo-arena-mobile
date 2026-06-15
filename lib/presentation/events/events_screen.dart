@@ -307,13 +307,13 @@ class _EventsScreenState extends State<EventsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Row(
         children: [
-          _buildFilterChip('All', null),
+          _buildFilterChip(AppLocalizations.of(context)!.filterAll, null),
           const SizedBox(width: 8),
-          _buildFilterChip('Football', 'football'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterFootball, 'football'),
           const SizedBox(width: 8),
-          _buildFilterChip('Padel', 'padel'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterPadel, 'padel'),
           const SizedBox(width: 8),
-          _buildFilterChip('Tennis', 'tennis'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterTennis, 'tennis'),
         ],
       ),
     );

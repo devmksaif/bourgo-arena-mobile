@@ -1,6 +1,7 @@
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/domain/entities/payment.dart';
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -24,17 +25,17 @@ class TransactionTile extends StatelessWidget {
     }
   }
 
-  String? _gatewayLabel(String? gateway) {
+  String? _gatewayLabel(String? gateway, AppLocalizations l10n) {
     if (gateway == null) return null;
     switch (gateway.toLowerCase()) {
       case 'konnect':
-        return 'Konnect';
+        return l10n.paymentGatewayKonnect;
       case 'flouci':
-        return 'Flouci';
+        return l10n.paymentGatewayFlouci;
       case 'loyalty_points':
-        return 'Fidelity';
+        return l10n.paymentGatewayFidelity;
       case 'manual_admin':
-        return 'Manual';
+        return l10n.paymentGatewayManual;
       default:
         return gateway;
     }
@@ -44,6 +45,7 @@ class TransactionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = theme.extension<AppColors>()!;
+    final l10n = AppLocalizations.of(context)!;
     final formattedDate = DateFormat('d MMM yyyy').format(payment.createdAt);
     final formattedTime = DateFormat.Hm().format(payment.createdAt);
     final isSuccess =
@@ -96,10 +98,10 @@ class TransactionTile extends StatelessWidget {
                           payment.description.isNotEmpty
                               ? payment.description
                               : payment.type == 'subscription'
-                              ? 'Subscription'
+                              ? l10n.paymentTypeSubscription
                               : payment.type == 'reservation_deposit'
-                              ? 'Reservation Deposit'
-                              : 'Reservation',
+                              ? l10n.paymentTypeReservationDeposit
+                              : l10n.paymentTypeReservation,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontFamily: AppConstants.displayFontFamily,
                             fontWeight: FontWeight.w700,
@@ -112,7 +114,7 @@ class TransactionTile extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '${payment.amount.toStringAsFixed(2)} TND',
+                        '${payment.amount.toStringAsFixed(2)} ${l10n.commonCurrency}',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontFamily: AppConstants.displayFontFamily,
                           fontWeight: FontWeight.w900,
@@ -173,7 +175,7 @@ class TransactionTile extends StatelessWidget {
             const SizedBox(width: 10),
             Column(
               children: [
-                if (_gatewayLabel(payment.gateway) != null)
+                if (_gatewayLabel(payment.gateway, l10n) != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -185,7 +187,7 @@ class TransactionTile extends StatelessWidget {
                       border: Border.all(color: appColors.bgBorder),
                     ),
                     child: Text(
-                      _gatewayLabel(payment.gateway)!,
+                      _gatewayLabel(payment.gateway, l10n)!,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurfaceVariant,

@@ -362,7 +362,7 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
               .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
           const SizedBox(height: 8),
           Text(
-                '${widget.plan.price.toStringAsFixed(0)} TND',
+                '${widget.plan.price.toStringAsFixed(0)} ${AppLocalizations.of(context)!.commonCurrency}',
                 style: theme.textTheme.displayMedium?.copyWith(
                   fontFamily: AppConstants.displayFontFamily,
                   fontWeight: FontWeight.w900,

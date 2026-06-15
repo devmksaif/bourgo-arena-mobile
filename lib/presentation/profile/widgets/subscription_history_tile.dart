@@ -1,5 +1,6 @@
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/domain/entities/subscription.dart';
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -14,18 +15,25 @@ class SubscriptionHistoryTile extends StatelessWidget {
     final theme = Theme.of(context);
     final appColors = theme.extension<AppColors>()!;
     final spacing = context.spacing;
+    final l10n = AppLocalizations.of(context)!;
 
-    final planName = subscription.plan?.name ?? 'Unknown Plan';
+    final planName = subscription.plan?.name ?? l10n.commonUnknownPlan;
     final serviceName = subscription.service?.name;
-    final isActive = subscription.isActive;
+    final statusLabel = switch (subscription.status.toLowerCase()) {
+      'active' => l10n.subscriptionStatusActive,
+      'expired' => l10n.subscriptionStatusExpired,
+      'cancelled' => l10n.subscriptionStatusCancelled,
+      'pending' => l10n.subscriptionStatusPending,
+      _ => subscription.status.toUpperCase(),
+    };
 
     String dateRange = '';
     if (subscription.startsAt != null && subscription.endsAt != null) {
       final start = _formatDate(subscription.startsAt!);
       final end = _formatDate(subscription.endsAt!);
-      dateRange = '$start - $end';
+      dateRange = l10n.sessionTimeRange(start, end);
     } else if (subscription.startsAt != null) {
-      dateRange = 'From ${_formatDate(subscription.startsAt!)}';
+      dateRange = l10n.subscriptionFromDate(_formatDate(subscription.startsAt!));
     }
 
     return Container(
@@ -83,15 +91,15 @@ class SubscriptionHistoryTile extends StatelessWidget {
                   vertical: spacing.xxs,
                 ),
                 decoration: BoxDecoration(
-                  color: isActive
+                  color: subscription.isActive
                       ? theme.colorScheme.primary.withValues(alpha: 0.1)
                       : theme.colorScheme.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  (subscription.status ?? 'unknown').toUpperCase(),
+                  statusLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: isActive
+                    color: subscription.isActive
                         ? theme.colorScheme.primary
                         : theme.colorScheme.error,
                     fontWeight: FontWeight.w900,
@@ -123,21 +131,21 @@ class SubscriptionHistoryTile extends StatelessWidget {
           if (subscription.amountPaid != null) ...[
             SizedBox(height: spacing.xxs),
             Text(
-              '${subscription.amountPaid!.toStringAsFixed(3)} TND',
+              '${subscription.amountPaid!.toStringAsFixed(3)} ${l10n.commonCurrency}',
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w900,
                 color: theme.colorScheme.onSurface,
               ),
             ),
           ],
-          if (subscription.daysRemaining != null && isActive) ...[
+          if (subscription.daysRemaining != null && subscription.isActive) ...[
             SizedBox(height: spacing.xxs),
             Row(
               children: [
                 Icon(Symbols.timer, size: 14, color: theme.colorScheme.primary),
                 SizedBox(width: spacing.xxs),
                 Text(
-                  '${subscription.daysRemaining} days remaining',
+                  l10n.commonDaysRemaining(subscription.daysRemaining!),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w600,

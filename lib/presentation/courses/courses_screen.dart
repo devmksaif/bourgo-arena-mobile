@@ -27,11 +27,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
   bool _isLoading = true;
   bool _hasSubscriptionGap = false;
   String? _error;
-  String _selectedFilter = 'All';
+  late String _selectedFilter;
 
   final ScrollController _scrollController = ScrollController();
   int _displayCount = 5;
   bool _isLoadingMore = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _selectedFilter = AppLocalizations.of(context)!.filterAll;
+  }
 
   @override
   void initState() {
@@ -59,7 +65,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
 
     // Check if we have more items to show
     List<Course> filtered = _courses;
-    if (_selectedFilter != 'All') {
+    if (_selectedFilter != AppLocalizations.of(context)!.filterAll) {
       final lowerFilter = _selectedFilter.toLowerCase();
       filtered = _courses.where((c) {
         final text = '${c.name} ${c.description}'.toLowerCase();
@@ -196,13 +202,13 @@ class _CoursesScreenState extends State<CoursesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Row(
         children: [
-          _buildFilterChip('All'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterAll),
           const SizedBox(width: 8),
-          _buildFilterChip('Football'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterFootball),
           const SizedBox(width: 8),
-          _buildFilterChip('Padel'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterPadel),
           const SizedBox(width: 8),
-          _buildFilterChip('Tennis'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterTennis),
         ],
       ),
     );
@@ -324,7 +330,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
     }
 
     List<Course> filteredCourses = _courses;
-    if (_selectedFilter != 'All') {
+    if (_selectedFilter != AppLocalizations.of(context)!.filterAll) {
       final lowerFilter = _selectedFilter.toLowerCase();
       filteredCourses = _courses.where((c) {
         final text = '${c.name} ${c.description}'.toLowerCase();

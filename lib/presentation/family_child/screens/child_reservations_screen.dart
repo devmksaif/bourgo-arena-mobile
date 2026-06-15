@@ -338,7 +338,7 @@ class _ReservationCard extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '${reservation.price.toStringAsFixed(3)} TND',
+                            '${reservation.price.toStringAsFixed(3)} ${AppLocalizations.of(context)!.commonCurrency}',
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: theme.colorScheme.primary,

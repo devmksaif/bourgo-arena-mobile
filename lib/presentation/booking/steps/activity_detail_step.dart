@@ -21,6 +21,7 @@ class ActivityDetailStep extends StatelessWidget {
     final activity = viewModel.selectedActivity;
     if (activity == null) return const SizedBox.shrink();
 
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final appColors = theme.extension<AppColors>()!;
     final images = activity.images.isNotEmpty
@@ -120,7 +121,7 @@ class ActivityDetailStep extends StatelessWidget {
                     if (activity.description.isNotEmpty) ...[
                       const SizedBox(height: 24),
                       Text(
-                        'DESCRIPTION',
+                        l10n.commonSectionDescription,
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.5,
@@ -149,7 +150,7 @@ class ActivityDetailStep extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Capacity: ${activity.capacity}',
+                            l10n.activityCapacity(activity.capacity!),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: theme.colorScheme.onSurfaceVariant,

@@ -1,3 +1,4 @@
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class StaticHeroSection extends StatelessWidget {
@@ -6,10 +7,11 @@ class StaticHeroSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final hour = DateTime.now().hour;
     final String greeting = (hour < 12)
-        ? 'GOOD MORNING'
-        : ((hour < 17) ? 'GOOD AFTERNOON' : 'GOOD EVENING');
+        ? l10n.homeGoodMorning
+        : ((hour < 17) ? l10n.homeGoodAfternoon : l10n.homeGoodEvening);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
@@ -55,7 +57,7 @@ class StaticHeroSection extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Discover Your\nNext Challenge',
+                    l10n.homeHeroTagline,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,

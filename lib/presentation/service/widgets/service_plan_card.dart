@@ -72,7 +72,7 @@ class ServicePlanCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    'TND',
+                    AppLocalizations.of(context)!.commonCurrency,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.w700,

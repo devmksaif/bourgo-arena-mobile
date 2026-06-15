@@ -4609,7 +4609,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayer'**
   String get offlineRetryButton;
-}
+  String get homeGoodMorning;
+  String get homeGoodAfternoon;
+  String get homeGoodEvening;
+  String get homeHeroTagline;
+  String get homeEventFallback;
+  String get commonCurrency;
+  String get commonUnknown;
+  String get commonUnknownPlan;
+  String commonDaysRemaining(Object days);
+  String get commonServiceFallback;
+  String get commonGenericError;
+  String get commonSectionDescription;
+  String get commonTotal;
+  String get commonBookNow;
+  String get commonConfirm;
+  String get browseSearchCoursesHint;
+  String get browseSearchActivitiesHint;
+  String get browseSearchEventsHint;
+  String get editProfileUploadingLabel;
+  String get planDetailNotAvailable;
+  String planDetailDurationDays(Object days);
+  String planDetailServiceLabel(Object name);
+  String planDetailPriceButton(Object action, Object price, Object currency);
+  String planDetailSubscriptionPeriod(Object price);
+  String get eventsDetailUnknownStatus;
+  String eventsDetailRegisterTitleFor(Object name);
+  String eventsDetailWithdrawPrompt(Object name, Object event);
+  String eventsDetailParticipantsFormat(Object count, Object max);
+  String eventsDetailDateRange(Object start, Object end);
+  String eventsDetailParticipantLabel(Object name);
+  String get filterAll;
+  String get filterAllServices;
+  String get filterSports;
+  String get filterWellbeing;
+  String get filterFootball;
+  String get filterPadel;
+  String get filterTennis;
+  String get subscriptionStatusActive;
+  String get subscriptionStatusExpired;
+  String get subscriptionStatusCancelled;
+  String get subscriptionStatusPending;
+  String get reservationStatusConfirmed;
+  String get reservationStatusPending;
+  String get reservationStatusCancelled;
+  String get eventStatusApproved;
+  String get eventStatusRegistered;
+  String get eventStatusPending;
+  String get eventStatusWaitlisted;
+  String get eventStatusWithdrawn;
+  String get eventStatusUpcoming;
+  String get eventStatusInProgress;
+  String get eventStatusCompleted;
+  String bookingPayDepositText(Object percent);
+  String paymentDepositButton(Object action, Object percent, Object price, Object currency);
+  String sessionTimeRange(Object start, Object end);
+  String activityCapacity(Object capacity);
+  String serviceDetailStatPlans(Object count);
+  String serviceDetailStatCourses(Object count);
+  String serviceDetailStatEvents(Object count);
+  String serviceDetailStatActivities(Object count);
+  String get paymentGatewayFidelity;
+  String get paymentGatewayKonnect;
+  String get paymentGatewayFlouci;
+  String get paymentGatewayManual;
+  String get paymentTypeSubscription;
+  String get paymentTypeReservationDeposit;
+  String get paymentTypeReservation;
+  String subscriptionFromDate(Object date);
+  String get childStatusUpcoming;
+  String get childStatusCompleted;
+  String get authOtpInvalidFormat;
+  String get authFieldsRequired;}
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

@@ -2,6 +2,7 @@ import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/domain/entities/reservation.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 
 class ReservationCard extends StatelessWidget {
   final Reservation reservation;
@@ -88,7 +89,7 @@ class ReservationCard extends StatelessWidget {
               ),
               SizedBox(width: spacing.xs),
               Text(
-                '${reservation.price.toStringAsFixed(3)} TND',
+                '${reservation.price.toStringAsFixed(3)} ${AppLocalizations.of(context)!.commonCurrency}',
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w900,
                   color: theme.colorScheme.onSurface,
@@ -135,15 +136,16 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final (Color color, String label, IconData icon) = switch (status
         .toLowerCase()) {
       'confirmed' => (
         theme.colorScheme.primary,
-        'CONFIRMÉ',
+        l10n.reservationStatusConfirmed,
         Symbols.check_circle,
       ),
-      'pending' => (Colors.orange, 'EN ATTENTE', Symbols.schedule),
-      'cancelled' => (theme.colorScheme.error, 'ANNULÉ', Symbols.cancel),
+      'pending' => (Colors.orange, l10n.reservationStatusPending, Symbols.schedule),
+      'cancelled' => (theme.colorScheme.error, l10n.reservationStatusCancelled, Symbols.cancel),
       _ => (
         theme.colorScheme.onSurfaceVariant,
         status.toUpperCase(),

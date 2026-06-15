@@ -1,5 +1,6 @@
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/premium_network_image.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:flutter/material.dart';
@@ -70,7 +71,7 @@ class HomeActivityCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          '${activity.basePrice.toStringAsFixed(0)} TND',
+                          '${activity.basePrice.toStringAsFixed(0)} ${AppLocalizations.of(context)!.commonCurrency}',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.primary,
                             fontWeight: FontWeight.w900,

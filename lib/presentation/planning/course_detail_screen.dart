@@ -248,7 +248,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${session.startTime} - ${session.endTime}',
+                AppLocalizations.of(context)!.sessionTimeRange(session.startTime, session.endTime),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),

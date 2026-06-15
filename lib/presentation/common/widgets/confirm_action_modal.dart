@@ -1,5 +1,6 @@
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:bourgo_arena_mobile/core/utils/haptic_utils.dart';
@@ -29,7 +30,7 @@ class ConfirmActionModal {
             final theme = Theme.of(context);
             final appColors = theme.extension<AppColors>()!;
             final effectiveCancelLabel =
-                cancelLabel ?? (isDestructive ? 'ANNULER' : 'ANNULER');
+                cancelLabel ?? AppLocalizations.of(context)!.commonCancel;
             final effectiveConfirmLabel =
                 confirmLabel ?? (isDestructive ? 'CONFIRMER' : 'CONFIRMER');
             final accentColor = isDestructive

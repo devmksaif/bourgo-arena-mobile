@@ -91,7 +91,7 @@ class _BrowseScreenState extends State<BrowseScreen>
               BrowseTab<Course>(
                 viewData: _viewModel.courses,
                 onRetry: _viewModel.retryCourses,
-                searchHint: 'Search courses...',
+                searchHint: AppLocalizations.of(context)!.browseSearchCoursesHint,
                 searchText: (c) => '${c.name} ${c.description ?? ''}',
                 skeletonType: SkeletonCardType.course,
                 itemBuilder: (context, course) => PressableCard(
@@ -105,7 +105,7 @@ class _BrowseScreenState extends State<BrowseScreen>
               BrowseTab<Activity>(
                 viewData: _viewModel.activities,
                 onRetry: _viewModel.retryActivities,
-                searchHint: 'Search activities...',
+                searchHint: AppLocalizations.of(context)!.browseSearchActivitiesHint,
                 searchText: (a) =>
                     '${a.title} ${a.name} ${a.description}',
                 skeletonType: SkeletonCardType.activity,
@@ -120,7 +120,7 @@ class _BrowseScreenState extends State<BrowseScreen>
               BrowseTab<Event>(
                 viewData: _viewModel.events,
                 onRetry: _viewModel.retryEvents,
-                searchHint: 'Search events...',
+                searchHint: AppLocalizations.of(context)!.browseSearchEventsHint,
                 searchText: (e) => '${e.name ?? ''} ${e.description ?? ''}',
                 skeletonType: SkeletonCardType.event,
                 itemBuilder: (context, event) => EventTile(event: event),

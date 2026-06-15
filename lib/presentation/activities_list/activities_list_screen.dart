@@ -24,11 +24,17 @@ class ActivitiesListScreen extends StatefulWidget {
 
 class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
   late final ActivitiesViewModel _viewModel;
-  String _selectedFilter = 'All';
+  late String _selectedFilter;
 
   final ScrollController _scrollController = ScrollController();
   int _displayCount = 5;
   bool _isLoadingMore = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _selectedFilter = AppLocalizations.of(context)!.filterAll;
+  }
 
   @override
   void initState() {
@@ -61,9 +67,9 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
 
     // Check if we have more items to show
     List<Activity> filtered = _viewModel.activities;
-    if (_selectedFilter == 'Sports') {
+    if (_selectedFilter == AppLocalizations.of(context)!.filterSports) {
       filtered = _viewModel.sports;
-    } else if (_selectedFilter == 'Well-being') {
+    } else if (_selectedFilter == AppLocalizations.of(context)!.filterWellbeing) {
       filtered = _viewModel.wellbeing;
     }
 
@@ -126,11 +132,11 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Row(
         children: [
-          _buildFilterChip('All'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterAll),
           const SizedBox(width: 8),
-          _buildFilterChip('Sports'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterSports),
           const SizedBox(width: 8),
-          _buildFilterChip('Well-being'),
+          _buildFilterChip(AppLocalizations.of(context)!.filterWellbeing),
         ],
       ),
     );
@@ -198,9 +204,9 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
     }
 
     List<Activity> filteredActivities = _viewModel.activities;
-    if (_selectedFilter == 'Sports') {
+    if (_selectedFilter == AppLocalizations.of(context)!.filterSports) {
       filteredActivities = _viewModel.sports;
-    } else if (_selectedFilter == 'Well-being') {
+    } else if (_selectedFilter == AppLocalizations.of(context)!.filterWellbeing) {
       filteredActivities = _viewModel.wellbeing;
     }
 

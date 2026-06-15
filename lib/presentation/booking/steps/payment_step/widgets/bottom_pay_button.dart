@@ -51,7 +51,12 @@ class BottomPayButton extends StatelessWidget {
                   ),
                 )
               : Text(
-                  '${AppLocalizations.of(context)!.bookingPay} 10% Deposit — ${price.toStringAsFixed(2)} ${AppLocalizations.of(context)!.bookingCurrency}',
+                  AppLocalizations.of(context)!.paymentDepositButton(
+                    AppLocalizations.of(context)!.bookingPay,
+                    10,
+                    price.toStringAsFixed(2),
+                    AppLocalizations.of(context)!.bookingCurrency,
+                  ),
                   style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.8,

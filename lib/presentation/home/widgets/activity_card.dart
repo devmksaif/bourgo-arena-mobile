@@ -189,7 +189,7 @@ class _PriceBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        '${price.toStringAsFixed(0)} TND',
+        '${price.toStringAsFixed(0)} ${AppLocalizations.of(context)!.commonCurrency}',
         style: TextStyle(
           color: theme.colorScheme.onPrimary,
           fontWeight: FontWeight.w900,

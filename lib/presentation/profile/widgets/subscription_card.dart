@@ -10,16 +10,16 @@ class SubscriptionCard extends StatelessWidget {
 
   const SubscriptionCard({required this.subscription, required this.appColors});
 
-  String _statusLabel(String status) {
+  String _statusLabel(String status, AppLocalizations l10n) {
     switch (status.toLowerCase()) {
       case 'active':
-        return 'ACTIF';
+        return l10n.subscriptionStatusActive;
       case 'expired':
-        return 'EXPIR\u00C9';
+        return l10n.subscriptionStatusExpired;
       case 'cancelled':
-        return 'ANNUL\u00C9';
+        return l10n.subscriptionStatusCancelled;
       case 'pending':
-        return 'EN ATTENTE';
+        return l10n.subscriptionStatusPending;
       default:
         return status.toUpperCase();
     }
@@ -29,6 +29,7 @@ class SubscriptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final spacing = context.spacing;
+    final l10n = AppLocalizations.of(context)!;
     final statusColor = switch (subscription.status.toLowerCase()) {
       'active' => appColors.statusSuccess,
       'cancelled' => theme.colorScheme.error,
@@ -84,7 +85,7 @@ class SubscriptionCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      _statusLabel(subscription.status),
+                      _statusLabel(subscription.status, l10n),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: statusColor,
                         fontWeight: FontWeight.w900,
@@ -135,7 +136,7 @@ class SubscriptionCard extends StatelessWidget {
               ),
               SizedBox(width: spacing.xs),
               Text(
-                '${subscription.daysRemaining ?? 0} jours restants',
+                l10n.commonDaysRemaining(subscription.daysRemaining ?? 0),
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -183,13 +184,13 @@ class SubscriptionCard extends StatelessWidget {
                   color: theme.colorScheme.primary,
                 ),
                 SizedBox(width: spacing.xs),
-                Text(
-                  '${plan?.price.toStringAsFixed(3) ?? subscription.amountPaid?.toStringAsFixed(3) ?? '0.000'} TND/mois',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: theme.colorScheme.onSurface,
-                  ),
+              Text(
+                '${plan?.price.toStringAsFixed(3) ?? subscription.amountPaid?.toStringAsFixed(3) ?? '0.000'} ${l10n.commonCurrency}/mois',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: theme.colorScheme.onSurface,
                 ),
+              ),
               ],
             ),
           ],
@@ -268,7 +269,7 @@ class PlanDetailsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'DESCRIPTION',
+          AppLocalizations.of(context)!.commonSectionDescription,
           style: theme.textTheme.labelSmall?.copyWith(
             fontWeight: FontWeight.w900,
             letterSpacing: 1.5,
@@ -456,7 +457,7 @@ class PaymentSection extends StatelessWidget {
                       ),
                       SizedBox(width: spacing.sm),
                       Text(
-                        '${subscription.amountPaid!.toStringAsFixed(3)} TND',
+                        '${subscription.amountPaid!.toStringAsFixed(3)} ${AppLocalizations.of(context)!.commonCurrency}',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w900,
                           color: theme.colorScheme.onSurface,
@@ -491,23 +492,23 @@ class PaymentMethodBadge extends StatelessWidget {
     required this.theme,
   });
 
-  (IconData, Color, String) _paymentMethodInfo() {
+  (IconData, Color, String) _paymentMethodInfo(AppLocalizations l10n) {
     switch (method.toLowerCase()) {
       case 'loyalty_points':
-        return (Symbols.stars, const Color(0xFFF59E0B), 'Fidelity');
+        return (Symbols.stars, const Color(0xFFF59E0B), l10n.paymentGatewayFidelity);
       case 'konnect':
         return (
           Symbols.account_balance_wallet,
           const Color(0xFF6366F1),
-          'Konnect',
+          l10n.paymentGatewayKonnect,
         );
       case 'flouci':
-        return (Symbols.credit_card_gear, const Color(0xFF10B981), 'Flouci');
+        return (Symbols.credit_card_gear, const Color(0xFF10B981), l10n.paymentGatewayFlouci);
       case 'manual_admin':
         return (
           Symbols.admin_panel_settings,
           appColors.statusWarning,
-          'Manual',
+          l10n.paymentGatewayManual,
         );
       default:
         return (
@@ -520,7 +521,7 @@ class PaymentMethodBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, label) = _paymentMethodInfo();
+    final (icon, color, label) = _paymentMethodInfo(AppLocalizations.of(context)!);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

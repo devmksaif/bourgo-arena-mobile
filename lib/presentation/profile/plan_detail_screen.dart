@@ -199,7 +199,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '${_viewModel.plan!.price.toStringAsFixed(0)} TND',
+                                '${_viewModel.plan!.price.toStringAsFixed(0)} ${AppLocalizations.of(context)!.commonCurrency}',
                                 style: theme.textTheme.displaySmall?.copyWith(
                                   fontWeight: FontWeight.w900,
                                   color: theme.colorScheme.primary,
@@ -208,7 +208,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                               if (_viewModel.plan!.durationDays != null) ...[
                                 const SizedBox(width: 8),
                                 Text(
-                                  '/ ${_viewModel.plan!.durationDays} DAYS',
+                                  AppLocalizations.of(context)!.planDetailDurationDays(_viewModel.plan!.durationDays!),
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                     letterSpacing: 1.0,
@@ -230,7 +230,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                           .animate(delay: 200.ms).fade(duration: 400.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
                       const SizedBox(height: 16),
                       if (_viewModel.plan!.service != null)
-                        _buildFeatureRow(theme, Symbols.category, 'Service: ${_viewModel.plan!.service!.name}')
+                        _buildFeatureRow(theme, Symbols.category, AppLocalizations.of(context)!.planDetailServiceLabel(_viewModel.plan!.service!.name ?? ''))
                             .animate(delay: 250.ms).fade(duration: 400.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
                       if (_viewModel.plan!.hasAllCourses)
                         _buildFeatureRow(theme, Symbols.all_inclusive, AppLocalizations.of(context)!.planDetailAccessAllCourses)
@@ -281,7 +281,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
           Icon(Symbols.bolt, size: 14, color: theme.colorScheme.primary),
           const SizedBox(width: 6),
           Text(
-            _viewModel.plan!.service!.name?.toUpperCase() ?? 'SERVICE',
+            _viewModel.plan!.service!.name?.toUpperCase() ?? AppLocalizations.of(context)!.commonServiceFallback,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -365,7 +365,11 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
               ),
             )
           : Text(
-              '${AppLocalizations.of(context)!.planDetailSubscribeBtn}  —  ${_viewModel.plan!.price.toStringAsFixed(0)} TND',
+              AppLocalizations.of(context)!.planDetailPriceButton(
+                AppLocalizations.of(context)!.planDetailSubscribeBtn,
+                _viewModel.plan!.price.toStringAsFixed(0),
+                AppLocalizations.of(context)!.commonCurrency,
+              ),
               style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2),
             ),
     );

@@ -62,7 +62,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       context: context,
       icon: Symbols.emoji_events,
       title:
-          '${AppLocalizations.of(context)!.eventsDetailRegisterTitle} for $memberName',
+          AppLocalizations.of(context)!.eventsDetailRegisterTitleFor(memberName),
       content: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Column(
@@ -85,7 +85,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             _infoRow(
               theme,
               Symbols.group,
-              '${event.participantsCount ?? 0} / ${event.maxParticipants ?? 0} ${AppLocalizations.of(context)!.eventsDetailParticipantsText}',
+              AppLocalizations.of(context)!.eventsDetailParticipantsFormat(
+                event.participantsCount ?? 0,
+                event.maxParticipants ?? 0,
+              ),
             ),
           ],
         ),
@@ -121,7 +124,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       icon: Symbols.cancel,
       title: AppLocalizations.of(context)!.eventsDetailWithdrawTitle,
       message:
-          '${AppLocalizations.of(context)!.eventsDetailWithdrawPromptPrefix} $memberName from ${event.name ?? AppLocalizations.of(context)!.eventsDetailThisEvent} ?',
+          AppLocalizations.of(context)!.eventsDetailWithdrawPrompt(
+            memberName,
+            event.name ?? AppLocalizations.of(context)!.eventsDetailThisEvent,
+          ),
       isDestructive: true,
     );
     if (confirmed != true) return;
@@ -262,7 +268,12 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               if (event.format != null)
                 _chip(theme, event.format!, theme.colorScheme.primary),
               const SizedBox(width: 8),
-              _chip(theme, (event.status ?? 'unknown').toUpperCase(), _statusColor(theme, event)),
+              _chip(
+                theme,
+                (event.status ?? AppLocalizations.of(context)!.eventsDetailUnknownStatus)
+                    .toUpperCase(),
+                _statusColor(theme, event),
+              ),
             ],
           ),
         ),
@@ -438,7 +449,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (start == null && end == null) return AppLocalizations.of(context)!.eventsDetailDateTBD;
     final s = start != null ? _formatDate(start) : AppLocalizations.of(context)!.eventsDetailTBD;
     final e = end != null ? _formatDate(end) : AppLocalizations.of(context)!.eventsDetailTBD;
-    return s == e ? s : '$s – $e';
+    return s == e ? s : AppLocalizations.of(context)!.eventsDetailDateRange(s, e);
   }
 
   String _formatDate(String iso) {
@@ -457,7 +468,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           children: [
             Icon(Symbols.group, size: 16, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(width: 6),
-            Text('$count / $max ${AppLocalizations.of(context)!.eventsDetailParticipantsText}',
+            Text(
+              AppLocalizations.of(context)!.eventsDetailParticipantsFormat(count, max),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600,
               ),

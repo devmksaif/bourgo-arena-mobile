@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/premium_network_image.dart';
 
 class SessionCard extends StatelessWidget {
@@ -20,6 +21,7 @@ class SessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final appColors = theme.extension<AppColors>()!;
     final spacing = AppSpacing.standard;
@@ -72,7 +74,7 @@ class SessionCard extends StatelessWidget {
                   ),
                   SizedBox(height: spacing.xxs),
                   Text(
-                    '$startTime - $endTime',
+                    l10n.sessionTimeRange(startTime, endTime),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

@@ -91,7 +91,7 @@ class SessionTile extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${session.startTime} - ${session.endTime}',
+            AppLocalizations.of(context)!.sessionTimeRange(session.startTime, session.endTime),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,

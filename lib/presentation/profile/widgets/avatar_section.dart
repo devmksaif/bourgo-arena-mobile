@@ -1,3 +1,4 @@
+import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -170,8 +171,8 @@ class _AvatarSectionState extends State<AvatarSection>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  "UPLOAD",
+                  Text(
+                    AppLocalizations.of(context)!.editProfileUploadingLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.5,

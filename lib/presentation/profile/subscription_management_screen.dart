@@ -39,7 +39,7 @@ class _SubscriptionManagementScreenState
   late final PlansViewModel _viewModel;
   String _searchQuery = '';
   String _selectedServiceId = 'All';
-  Map<String, String> _servicesMap = {'All': 'All Services'};
+  Map<String, String> _servicesMap = {};
 
   @override
   void initState() {
@@ -59,10 +59,11 @@ class _SubscriptionManagementScreenState
   }
 
   void _updateServicesMap() {
-    final map = <String, String>{'All': 'All Services'};
+    final l10n = AppLocalizations.of(context)!;
+    final map = <String, String>{'All': l10n.filterAllServices};
     for (final plan in _viewModel.plans) {
       if (plan.service != null) {
-        map[plan.service!.id] = plan.service!.name ?? 'Unknown';
+        map[plan.service!.id] = plan.service!.name ?? l10n.commonUnknown;
       }
     }
     _servicesMap = map;
@@ -202,7 +203,9 @@ class _SubscriptionManagementScreenState
                   ),
                 ),
                 child: Text(
-                  key == 'All' ? 'ALL' : name.toUpperCase(),
+                  key == 'All'
+                      ? AppLocalizations.of(context)!.filterAll.toUpperCase()
+                      : name.toUpperCase(),
                   style: TextStyle(
                     fontFamily: GoogleFonts.lexend().fontFamily,
                     fontWeight: FontWeight.w700,
@@ -350,6 +353,7 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -373,7 +377,7 @@ class _PlanCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [_buildImageSection(), _buildContentSection()],
+          children: [_buildImageSection(), _buildContentSection(l10n)],
         ),
       ),
     );
@@ -475,7 +479,7 @@ class _PlanCard extends StatelessWidget {
     return const SizedBox.shrink();
   }
 
-  Widget _buildContentSection() {
+  Widget _buildContentSection(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -511,7 +515,7 @@ class _PlanCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${plan.price.toStringAsFixed(0)} TND',
+                '${plan.price.toStringAsFixed(0)} ${l10n.commonCurrency}',
                 style: theme.textTheme.displaySmall?.copyWith(
                   fontWeight: FontWeight.w900,
                   color: isCurrent

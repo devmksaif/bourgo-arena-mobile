@@ -275,7 +275,9 @@ class _ActivityCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              isUpcoming ? 'UPCOMING' : 'COMPLETED',
+                              isUpcoming
+                                  ? AppLocalizations.of(context)!.childStatusUpcoming
+                                  : AppLocalizations.of(context)!.childStatusCompleted,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w900,
                                 color: statusColor,

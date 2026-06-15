@@ -227,7 +227,7 @@ class _OtpScreenState extends State<OtpScreen> {
   void _showInvalidPasteToast() {
     AppToast.show(
       context,
-      'Invalid format. Please paste a 6-digit code.',
+      AppLocalizations.of(context)!.authOtpInvalidFormat,
       type: AppToastType.error,
     );
   }

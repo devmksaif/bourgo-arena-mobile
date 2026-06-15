@@ -40,7 +40,7 @@ class ErrorRow extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Something went wrong',
+                AppLocalizations.of(context)!.commonGenericError,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

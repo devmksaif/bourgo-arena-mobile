@@ -59,7 +59,7 @@ class PlanCard extends StatelessWidget {
                 ),
                 SizedBox(height: spacing.xxs),
                 Text(
-                  '${plan.price} TND / ${plan.billingCycle}',
+                  '${plan.price} ${AppLocalizations.of(context)!.commonCurrency} / ${plan.billingCycle}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold,
