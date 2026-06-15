@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/core/utils/haptic_utils.dart';
 import '../../common/widgets/app_toast.dart';
@@ -516,12 +517,19 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
                                         ),
                                         child: ClipOval(
                                           child: _avatarFilePath != null
-                                              ? Image.file(
-                                                  File(_avatarFilePath!),
-                                                  fit: BoxFit.cover,
-                                                  width: 120,
-                                                  height: 120,
-                                                )
+                                              ? (kIsWeb
+                                                    ? Image.network(
+                                                        _avatarFilePath!,
+                                                        fit: BoxFit.cover,
+                                                        width: 120,
+                                                        height: 120,
+                                                      )
+                                                    : Image.file(
+                                                        File(_avatarFilePath!),
+                                                        fit: BoxFit.cover,
+                                                        width: 120,
+                                                        height: 120,
+                                                      ))
                                               : Icon(
                                                   Symbols.person,
                                                   size: 64,
