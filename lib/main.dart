@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
+import 'package:bourgo_arena_mobile/core/services/connectivity_service.dart';
 import 'package:bourgo_arena_mobile/core/utils/device_token_registrar.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
@@ -29,6 +30,9 @@ Future<void> main() async {
 
   // Initialize Dependencies
   await initLocator();
+
+  // Initialize connectivity detection before rendering any screen
+  await locator<ConnectivityService>().initialize();
 
   unawaited(locator<DeviceTokenRegistrar>().registerIfPossible());
 
