@@ -43,7 +43,11 @@ class ApiFamilyRepository implements FamilyRepository {
       final response =
           await _apiClient.get('/family/children', fullResponse: true)
               as Map<String, dynamic>;
-      final data = response['data'] as List<dynamic>? ?? [];
+      final raw = response['data'] as List<dynamic>? ?? [];
+      final data = raw
+          .where((json) =>
+              json is Map && json['relation'] != 'self')
+          .toList();
       final entities = data
           .map(
             (json) => ChildMapper.toEntity(
