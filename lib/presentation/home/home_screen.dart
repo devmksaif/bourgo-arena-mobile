@@ -24,12 +24,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final HomeViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _viewModel = HomeViewModel(
       getActivitiesUseCase: locator(),
       getCoursesUseCase: locator(),
@@ -41,7 +42,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _viewModel.refreshUnreadCount();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _viewModel.dispose();
     super.dispose();
   }
@@ -97,9 +106,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 child: IconButton(
-                  onPressed: () {
+                  onPressed: () async {
                     if (ensureAuthenticated(context)) {
-                      context.push('/notifications');
+                      await context.push('/notifications');
+                      _viewModel.refreshUnreadCount();
                     }
                   },
                   icon: const Icon(Symbols.notifications),

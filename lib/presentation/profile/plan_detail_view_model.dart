@@ -1,7 +1,7 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
 import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
-import 'package:bourgo_arena_mobile/data/repositories/api_plan_repository.dart';
+import 'package:bourgo_arena_mobile/domain/repositories/plan_repository.dart';
 import 'package:bourgo_arena_mobile/domain/core/app_error_code.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/plan.dart';
@@ -12,7 +12,7 @@ import 'package:bourgo_arena_mobile/domain/usecases/subscription/subscribe_to_pl
 import 'package:bourgo_arena_mobile/domain/usecases/family/buy_child_subscription_use_case.dart';
 
 class PlanDetailViewModel extends BaseViewModel with Translatable {
-  final ApiPlanRepository _planRepository;
+  final PlanRepository _planRepository;
   final UserRepository _userRepository;
   final GetActiveSubscriptionsUseCase _getActiveSubscriptionsUseCase;
   final SubscribeToPlanUseCase _subscribeToPlanUseCase;
@@ -40,7 +40,7 @@ class PlanDetailViewModel extends BaseViewModel with Translatable {
   Map<String, Subscription> get childSubscriptions => _childSubscriptions;
 
   PlanDetailViewModel({
-    required ApiPlanRepository planRepository,
+    required PlanRepository planRepository,
     required UserRepository userRepository,
     required GetActiveSubscriptionsUseCase getActiveSubscriptionsUseCase,
     required SubscribeToPlanUseCase subscribeToPlanUseCase,

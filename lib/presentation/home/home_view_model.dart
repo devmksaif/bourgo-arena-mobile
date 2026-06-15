@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
@@ -20,6 +22,7 @@ class HomeViewModel extends BaseViewModel with Translatable {
   final GetUnreadNotificationCountUseCase _getUnreadNotificationCountUseCase;
 
   bool _isDisposed = false;
+  Timer? _pollTimer;
 
   HomeViewModel({
     required GetActivitiesUseCase getActivitiesUseCase,
@@ -90,6 +93,8 @@ class HomeViewModel extends BaseViewModel with Translatable {
       _isLoading = false;
       notifyListeners();
     }
+
+    _startPolling();
   }
 
   Future<void> _loadEvents() async {
@@ -226,9 +231,23 @@ class HomeViewModel extends BaseViewModel with Translatable {
     translateFields(texts);
   }
 
+  Future<void> refreshUnreadCount() async {
+    if (_isDisposed) return;
+    await _loadUnreadNotificationCount();
+  }
+
+  void _startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (_isDisposed) return;
+      _loadUnreadNotificationCount();
+    });
+  }
+
   @override
   void dispose() {
     _isDisposed = true;
+    _pollTimer?.cancel();
     super.dispose();
   }
 }
