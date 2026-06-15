@@ -722,6 +722,16 @@ class ApiAuthRepository implements AuthRepository {
                 )[0],
                 'gender': user.gender,
                 'is_parent_account': user.isParentAccount,
+                if (user.children.isNotEmpty)
+                  'children': user.children
+                      .map((c) => {
+                            'first_name': c.firstName,
+                            'last_name': c.lastName,
+                            'birth_date':
+                                c.birthDate.toIso8601String().split('T')[0],
+                            if (c.gender != null) 'gender': c.gender,
+                          })
+                      .toList(),
               })
               as Map<String, dynamic>;
 
