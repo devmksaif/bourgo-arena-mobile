@@ -161,13 +161,12 @@ class _VerifyAdditionalMethodScreenState
     }
     _setLoading(true);
     try {
-      // Synchronize with backend if possible
+      // Set local skip flag first so any auth stream responses are handled
+      await widget.authStateNotifier.skipForever();
+      // Synchronize with backend (best-effort)
       await widget.authRepository.skipAdditionalVerification();
-      // Update local state and persistence
-      await widget.authStateNotifier.skipForever();
     } catch (e) {
-      // Even if backend fails, we respect the user's wish locally
-      await widget.authStateNotifier.skipForever();
+      // Backend sync failed but skip was already set locally
     } finally {
       if (mounted) {
         _setLoading(false);

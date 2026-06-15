@@ -50,6 +50,7 @@ class AuthStateNotifier extends ChangeNotifier {
     if (_skippedForSession &&
         session.user != null &&
         (session.state == AuthState.pendingAdditionalVerification ||
+            session.state == AuthState.pendingOnboarding ||
             session.needsLoginVerification)) {
       _session = session.copyWith(
         state: AuthState.authenticated,
