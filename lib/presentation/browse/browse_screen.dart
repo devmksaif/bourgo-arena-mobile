@@ -1,24 +1,18 @@
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
-import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
-import 'package:bourgo_arena_mobile/presentation/common/widgets/premium_error_state.dart';
-import 'package:bourgo_arena_mobile/presentation/common/widgets/premium_network_image.dart';
+import 'package:bourgo_arena_mobile/presentation/browse/browse_tab.dart';
+import 'package:bourgo_arena_mobile/presentation/browse/browse_view_model.dart';
+import 'package:bourgo_arena_mobile/presentation/browse/event_tile.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/pressable_card.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/skeleton_card.dart';
 import 'package:bourgo_arena_mobile/presentation/home/widgets/activity_card.dart';
 import 'package:bourgo_arena_mobile/presentation/planning/widgets/course_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class BrowseScreen extends StatefulWidget {
   const BrowseScreen({super.key});
@@ -30,90 +24,25 @@ class BrowseScreen extends StatefulWidget {
 class _BrowseScreenState extends State<BrowseScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-
-  List<Activity> _activities = [];
-  List<Course> _courses = [];
-  List<Event> _events = [];
-  bool _loadingActivities = true;
-  bool _loadingCourses = true;
-  bool _loadingEvents = true;
-  String? _activitiesError;
-  String? _coursesError;
-  String? _eventsError;
+  late final BrowseViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() => setState(() {}));
-    _loadAll();
+    _viewModel = BrowseViewModel(
+      getActivitiesUseCase: locator(),
+      getCoursesUseCase: locator(),
+      getEventsUseCase: locator(),
+    );
+    _viewModel.loadAll();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _viewModel.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadAll() async {
-    await Future.wait([_loadActivities(), _loadCourses(), _loadEvents()]);
-  }
-
-  Future<void> _loadActivities() async {
-    setState(() {
-      _loadingActivities = true;
-      _activitiesError = null;
-    });
-    final result = await locator<GetActivitiesUseCase>()();
-    if (!mounted) return;
-    result.when(
-      success: (data) => setState(() {
-        _activities = data;
-        _loadingActivities = false;
-      }),
-      failure: (f) => setState(() {
-        _activitiesError = f.message;
-        _loadingActivities = false;
-      }),
-    );
-  }
-
-  Future<void> _loadCourses() async {
-    setState(() {
-      _loadingCourses = true;
-      _coursesError = null;
-    });
-    final result = await locator<GetCoursesUseCase>()();
-    if (!mounted) return;
-    result.when(
-      success: (data) => setState(() {
-        _courses = data;
-        _loadingCourses = false;
-      }),
-      failure: (f) => setState(() {
-        _coursesError = f.message;
-        _loadingCourses = false;
-      }),
-    );
-  }
-
-  Future<void> _loadEvents() async {
-    setState(() {
-      _loadingEvents = true;
-      _eventsError = null;
-    });
-    final result = await locator<GetEventsUseCase>()();
-    if (!mounted) return;
-    result.when(
-      success: (data) => setState(() {
-        _events = data;
-        _loadingEvents = false;
-      }),
-      failure: (f) => setState(() {
-        _eventsError = f.message;
-        _loadingEvents = false;
-      }),
-    );
   }
 
   @override
@@ -153,709 +82,53 @@ class _BrowseScreenState extends State<BrowseScreen>
           ],
         ),
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) =>
-            FadeTransition(opacity: animation, child: child),
-        child: KeyedSubtree(
-          key: ValueKey(_tabController.index),
-          child: [
-            _CoursesTab(
-              courses: _courses,
-              isLoading: _loadingCourses,
-              error: _coursesError,
-              onRetry: _loadCourses,
-            ),
-            _ActivitiesTab(
-              activities: _activities,
-              isLoading: _loadingActivities,
-              error: _activitiesError,
-              onRetry: _loadActivities,
-            ),
-            _EventsTab(
-              events: _events,
-              isLoading: _loadingEvents,
-              error: _eventsError,
-              onRetry: _loadEvents,
-            ),
-          ][_tabController.index],
-        ),
-      ),
-    );
-  }
-}
-
-class _CoursesTab extends StatefulWidget {
-  final List<Course> courses;
-  final bool isLoading;
-  final String? error;
-  final VoidCallback onRetry;
-
-  const _CoursesTab({
-    required this.courses,
-    required this.isLoading,
-    this.error,
-    required this.onRetry,
-  });
-
-  @override
-  State<_CoursesTab> createState() => _CoursesTabState();
-}
-
-class _CoursesTabState extends State<_CoursesTab> {
-  final _searchController = TextEditingController();
-  String _searchQuery = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  List<Course> _applySearch(List<Course> items) {
-    if (_searchQuery.isEmpty) return items;
-    final q = _searchQuery.toLowerCase();
-    return items.where((c) {
-      return c.name.toLowerCase().contains(q) ||
-          (c.description?.toLowerCase().contains(q) ?? false);
-    }).toList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.isLoading) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
-        children: List.generate(
-          4,
-          (_) => const SkeletonCard(type: SkeletonCardType.course),
-        ),
-      );
-    }
-    if (widget.error != null) {
-      return PremiumErrorState(
-        title: AppLocalizations.of(context)!.browseErrorTitle,
-        message: widget.error!,
-        actionLabel: AppLocalizations.of(context)!.browseErrorRetry,
-        onRetry: widget.onRetry,
-      );
-    }
-    if (widget.courses.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () async => widget.onRetry(),
-        child: ListView(children: const []),
-      );
-    }
-
-    final filtered = _applySearch(widget.courses);
-
-    if (filtered.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () async => widget.onRetry(),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(
-              child: _buildSearchBar(
-                context: context,
-                controller: _searchController,
-                hintText: 'Search courses...',
-                onChanged: (v) => setState(() => _searchQuery = v),
-              ),
-            ),
-            SliverFillRemaining(child: _buildSearchEmpty(context)),
-          ],
-        ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: () async => widget.onRetry(),
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: _buildSearchBar(
-              context: context,
-              controller: _searchController,
-              hintText: 'Search courses...',
-              onChanged: (v) => setState(() => _searchQuery = v),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                final course = filtered[index];
-                return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: PressableCard(
-                        onTap: () => context.push(
-                          '/courses/${course.id}',
-                          extra: course,
-                        ),
-                        child: CourseCard(course: course),
-                      ),
-                    )
-                    .animate(delay: (index * 50).ms)
-                    .fade(duration: 400.ms)
-                    .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
-              }, childCount: filtered.length),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActivitiesTab extends StatefulWidget {
-  final List<Activity> activities;
-  final bool isLoading;
-  final String? error;
-  final VoidCallback onRetry;
-
-  const _ActivitiesTab({
-    required this.activities,
-    required this.isLoading,
-    this.error,
-    required this.onRetry,
-  });
-
-  @override
-  State<_ActivitiesTab> createState() => _ActivitiesTabState();
-}
-
-class _ActivitiesTabState extends State<_ActivitiesTab> {
-  final _searchController = TextEditingController();
-  String _searchQuery = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  List<Activity> _applySearch(List<Activity> items) {
-    if (_searchQuery.isEmpty) return items;
-    final q = _searchQuery.toLowerCase();
-    return items.where((a) {
-      return a.title.toLowerCase().contains(q) ||
-          a.name.toLowerCase().contains(q) ||
-          a.description.toLowerCase().contains(q);
-    }).toList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.isLoading) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
-        children: List.generate(
-          3,
-          (_) => const SkeletonCard(type: SkeletonCardType.activity),
-        ),
-      );
-    }
-    if (widget.error != null) {
-      return PremiumErrorState(
-        title: AppLocalizations.of(context)!.browseErrorTitle,
-        message: widget.error!,
-        actionLabel: AppLocalizations.of(context)!.browseErrorRetry,
-        onRetry: widget.onRetry,
-      );
-    }
-    if (widget.activities.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () async => widget.onRetry(),
-        child: ListView(children: const []),
-      );
-    }
-
-    final filtered = _applySearch(widget.activities);
-
-    if (filtered.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () async => widget.onRetry(),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(
-              child: _buildSearchBar(
-                context: context,
-                controller: _searchController,
-                hintText: 'Search activities...',
-                onChanged: (v) => setState(() => _searchQuery = v),
-              ),
-            ),
-            SliverFillRemaining(child: _buildSearchEmpty(context)),
-          ],
-        ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: () async => widget.onRetry(),
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: _buildSearchBar(
-              context: context,
-              controller: _searchController,
-              hintText: 'Search activities...',
-              onChanged: (v) => setState(() => _searchQuery = v),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                final activity = filtered[index];
-                return Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: PressableCard(
-                        onTap: () => context.push(
-                          '/activities/${activity.id}',
-                          extra: activity,
-                        ),
-                        child: ActivityCard(activity: activity),
-                      ),
-                    )
-                    .animate(delay: (index * 50).ms)
-                    .fade(duration: 400.ms)
-                    .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
-              }, childCount: filtered.length),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EventsTab extends StatefulWidget {
-  final List<Event> events;
-  final bool isLoading;
-  final String? error;
-  final VoidCallback onRetry;
-
-  const _EventsTab({
-    required this.events,
-    required this.isLoading,
-    this.error,
-    required this.onRetry,
-  });
-
-  @override
-  State<_EventsTab> createState() => _EventsTabState();
-}
-
-class _EventsTabState extends State<_EventsTab> {
-  final _searchController = TextEditingController();
-  String _searchQuery = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  List<Event> _applySearch(List<Event> items) {
-    if (_searchQuery.isEmpty) return items;
-    final q = _searchQuery.toLowerCase();
-    return items.where((e) {
-      return (e.name?.toLowerCase().contains(q) ?? false) ||
-          (e.description?.toLowerCase().contains(q) ?? false);
-    }).toList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.isLoading) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
-        children: List.generate(
-          3,
-          (_) => const SkeletonCard(type: SkeletonCardType.event),
-        ),
-      );
-    }
-    if (widget.error != null) {
-      return PremiumErrorState(
-        title: AppLocalizations.of(context)!.browseErrorTitle,
-        message: widget.error!,
-        actionLabel: AppLocalizations.of(context)!.browseErrorRetry,
-        onRetry: widget.onRetry,
-      );
-    }
-    if (widget.events.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () async => widget.onRetry(),
-        child: ListView(children: const []),
-      );
-    }
-
-    final filtered = _applySearch(widget.events);
-
-    if (filtered.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () async => widget.onRetry(),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(
-              child: _buildSearchBar(
-                context: context,
-                controller: _searchController,
-                hintText: 'Search events...',
-                onChanged: (v) => setState(() => _searchQuery = v),
-              ),
-            ),
-            SliverFillRemaining(child: _buildSearchEmpty(context)),
-          ],
-        ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: () async => widget.onRetry(),
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: _buildSearchBar(
-              context: context,
-              controller: _searchController,
-              hintText: 'Search events...',
-              onChanged: (v) => setState(() => _searchQuery = v),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                return _EventTile(event: filtered[index])
-                    .animate(delay: (index * 50).ms)
-                    .fade(duration: 400.ms)
-                    .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad);
-              }, childCount: filtered.length),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-Widget _buildSearchBar({
-  required BuildContext context,
-  required TextEditingController controller,
-  required String hintText,
-  required ValueChanged<String> onChanged,
-}) {
-  final theme = Theme.of(context);
-
-  return Padding(
-    padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-    child: TextField(
-      controller: controller,
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        hintText: hintText,
-        prefixIcon: const Icon(Symbols.search, size: 20),
-        suffixIcon: controller.text.isNotEmpty
-            ? IconButton(
-                icon: const Icon(Symbols.close, size: 18),
-                onPressed: () {
-                  controller.clear();
-                  onChanged('');
-                },
-              )
-            : null,
-        filled: true,
-        fillColor: theme.colorScheme.surfaceContainerHighest.withValues(
-          alpha: 0.5,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-      ),
-    ),
-  );
-}
-
-Widget _buildSearchEmpty(BuildContext context) {
-  final theme = Theme.of(context);
-  return Center(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Symbols.search_off,
-            size: 48,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context)!.commonNoResults,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontFamily: AppConstants.displayFontFamily,
-              fontWeight: FontWeight.w900,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            AppLocalizations.of(context)!.commonNoResultsSubtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _EventTile extends StatelessWidget {
-  final Event event;
-  const _EventTile({required this.event});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>()!;
-
-    String? formattedDate;
-    if (event.startDate != null) {
-      try {
-        formattedDate = DateFormat(
-          'MMM d, yyyy',
-        ).format(DateTime.parse(event.startDate!));
-      } catch (_) {
-        formattedDate = event.startDate;
-      }
-    }
-
-    final count = event.participantsCount ?? 0;
-    final max = event.maxParticipants ?? 0;
-    final ratio = max > 0 ? count / max : 0.0;
-    final hasImage = event.imageUrl != null || event.images.isNotEmpty;
-    final imageSrc =
-        event.imageUrl ?? (event.images.isNotEmpty ? event.images.first : null);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: PressableCard(
-        onTap: () => context.push('/events/${event.id}', extra: event),
-        child: Container(
-          decoration: BoxDecoration(
-            color: appColors.bgElevated,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: appColors.bgBorder),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          return TabBarView(
+            controller: _tabController,
             children: [
-              SizedBox(
-                height: 140,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (hasImage)
-                      PremiumNetworkImage(
-                        imageUrl: imageSrc!,
-                        fit: BoxFit.cover,
-                      )
-                    else
-                      Container(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        child: Icon(
-                          Symbols.emoji_events,
-                          size: 48,
-                          color: theme.colorScheme.primary.withValues(
-                            alpha: 0.3,
-                          ),
-                        ),
-                      ),
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.5),
-                            ],
-                            stops: const [0.5, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 12,
-                      bottom: 12,
-                      child: Row(
-                        children: [
-                          if (event.format != null)
-                            _miniChip(
-                              theme,
-                              event.format!,
-                              theme.colorScheme.primary,
-                            ),
-                          const SizedBox(width: 6),
-                          _miniChip(
-                            theme,
-                            (event.status ??
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.browseUnknownStatus)
-                                .toUpperCase(),
-                            _chipColor(theme, event.status),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              BrowseTab<Course>(
+                viewData: _viewModel.courses,
+                onRetry: _viewModel.retryCourses,
+                searchHint: 'Search courses...',
+                searchText: (c) => '${c.name} ${c.description ?? ''}',
+                skeletonType: SkeletonCardType.course,
+                itemBuilder: (context, course) => PressableCard(
+                  onTap: () => context.push(
+                    '/courses/${course.id}',
+                    extra: course,
+                  ),
+                  child: CourseCard(course: course),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event.name?.toUpperCase() ??
-                          AppLocalizations.of(
-                            context,
-                          )!.browseEventFallback.toUpperCase(),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontFamily: AppConstants.displayFontFamily,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.5,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (event.description != null &&
-                        event.description!.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        event.description!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        if (formattedDate != null) ...[
-                          Icon(
-                            Symbols.calendar_month,
-                            size: 14,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              formattedDate,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                        ],
-                        Icon(
-                          Symbols.group,
-                          size: 14,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '$count/$max',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: LinearProgressIndicator(
-                        value: ratio,
-                        minHeight: 4,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
-                        valueColor: AlwaysStoppedAnimation(
-                          ratio >= 1
-                              ? theme.colorScheme.error
-                              : theme.colorScheme.primary,
-                        ),
-                      ),
-                    ),
-                  ],
+              BrowseTab<Activity>(
+                viewData: _viewModel.activities,
+                onRetry: _viewModel.retryActivities,
+                searchHint: 'Search activities...',
+                searchText: (a) =>
+                    '${a.title} ${a.name} ${a.description}',
+                skeletonType: SkeletonCardType.activity,
+                itemBuilder: (context, activity) => PressableCard(
+                  onTap: () => context.push(
+                    '/activities/${activity.id}',
+                    extra: activity,
+                  ),
+                  child: ActivityCard(activity: activity),
                 ),
+              ),
+              BrowseTab<Event>(
+                viewData: _viewModel.events,
+                onRetry: _viewModel.retryEvents,
+                searchHint: 'Search events...',
+                searchText: (e) => '${e.name ?? ''} ${e.description ?? ''}',
+                skeletonType: SkeletonCardType.event,
+                itemBuilder: (context, event) => EventTile(event: event),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
-  }
-
-  Widget _miniChip(ThemeData theme, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-          color: color,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-
-  Color _chipColor(ThemeData theme, String? status) {
-    switch (status) {
-      case 'open':
-        return theme.colorScheme.primary;
-      case 'in_progress':
-        return Colors.orange;
-      case 'completed':
-        return theme.colorScheme.onSurfaceVariant;
-      case 'canceled':
-        return theme.colorScheme.error;
-      default:
-        return theme.colorScheme.onSurfaceVariant;
-    }
   }
 }

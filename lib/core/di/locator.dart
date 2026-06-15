@@ -1,3 +1,4 @@
+import 'package:bourgo_arena_mobile/presentation/browse/browse_view_model.dart';
 import 'package:bourgo_arena_mobile/presentation/profile/viewmodels/transaction_history_view_model.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/payment/get_full_payment_history_use_case.dart';
 import "package:bourgo_arena_mobile/domain/usecases/settings/complete_theme_selection_use_case.dart";
@@ -399,6 +400,14 @@ Future<void> initLocator() async {
 
   locator.registerFactory<PaymentHistoryViewModel>(
     () => PaymentHistoryViewModel(locator<GetFullPaymentHistoryUseCase>()),
+  );
+
+  locator.registerFactory<BrowseViewModel>(
+    () => BrowseViewModel(
+      getActivitiesUseCase: locator<GetActivitiesUseCase>(),
+      getCoursesUseCase: locator<GetCoursesUseCase>(),
+      getEventsUseCase: locator<GetEventsUseCase>(),
+    ),
   );
 
   locator.registerFactory<FamilyManagementViewModel>(

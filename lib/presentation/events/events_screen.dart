@@ -8,6 +8,7 @@ import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/filter_pill.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/guest_auth_state.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/premium_network_image.dart';
+import 'package:bourgo_arena_mobile/presentation/common/widgets/skeleton_card.dart';
 import 'package:bourgo_arena_mobile/presentation/events/events_view_model.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:shimmer/shimmer.dart';
 
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
@@ -286,8 +286,6 @@ class _EventsScreenState extends State<EventsScreen> {
   }
 
   Widget _buildSkeletonLoading(ThemeData theme) {
-    final appColors = theme.extension<AppColors>()!;
-
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.only(
@@ -296,13 +294,10 @@ class _EventsScreenState extends State<EventsScreen> {
         right: 24,
         bottom: 24 + MediaQuery.paddingOf(context).bottom,
       ),
-      children: [
-        _SkeletonEventCard(theme: theme, appColors: appColors),
-        const SizedBox(height: 16),
-        _SkeletonEventCard(theme: theme, appColors: appColors),
-        const SizedBox(height: 16),
-        _SkeletonEventCard(theme: theme, appColors: appColors),
-      ],
+      children: List.generate(3, (_) => const Padding(
+        padding: EdgeInsets.only(bottom: 16),
+        child: SkeletonCard(type: SkeletonCardType.event),
+      )),
     );
   }
 
@@ -650,93 +645,4 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _SkeletonEventCard extends StatelessWidget {
-  final ThemeData theme;
-  final AppColors appColors;
 
-  const _SkeletonEventCard({required this.theme, required this.appColors});
-
-  @override
-  Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-      highlightColor: theme.colorScheme.onSurface.withValues(alpha: 0.1),
-      child: Container(
-        decoration: BoxDecoration(
-          color: appColors.bgElevated,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: appColors.bgBorder),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(height: 160, color: Colors.white),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 200,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Container(
-                        width: 80,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Container(
-                        width: 50,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
