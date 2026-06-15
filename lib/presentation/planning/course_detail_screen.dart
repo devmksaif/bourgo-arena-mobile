@@ -2,7 +2,6 @@ import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
-import 'package:bourgo_arena_mobile/core/utils/auth_utils.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/enroll_in_course_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/book_child_session_use_case.dart';
@@ -189,12 +188,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             child: FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
-                context.push(isAuthenticated ? '/plans' : '/login');
+                context.push('/plans');
               },
               child: Text(
-                isAuthenticated
-                    ? AppLocalizations.of(context)!.viewPlansButton
-                    : AppLocalizations.of(context)!.signInButton,
+                AppLocalizations.of(context)!.viewPlansButton,
                 style: const TextStyle(
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.2,
@@ -480,10 +477,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () {
-              if (!isAuthenticated) {
-                ensureAuthenticated(context);
-                return;
-              }
               context.push('/plans');
             },
             style: ElevatedButton.styleFrom(
@@ -493,9 +486,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: Text(
-              isAuthenticated
-                  ? AppLocalizations.of(context)!.viewPlansButton
-                  : AppLocalizations.of(context)!.signInButton,
+              AppLocalizations.of(context)!.viewPlansButton,
               style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2),
             ),
           ),

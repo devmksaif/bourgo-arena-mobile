@@ -527,7 +527,7 @@ class ApiAuthRepository implements AuthRepository {
         'password_confirmation': password,
         'date_of_birth': dateOfBirth,
         'gender': gender,
-        'is_parent_account': isFamilyAccount,
+        'is_family_account': isFamilyAccount,
         'device_id': ?deviceId,
       });
       final response = rawResponse is Map<String, dynamic>

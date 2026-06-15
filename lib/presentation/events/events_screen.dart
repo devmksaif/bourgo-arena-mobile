@@ -1,9 +1,12 @@
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import '../common/widgets/app_toast.dart';
+import '../common/widgets/child_selector_sheet.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
+import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/filter_pill.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/guest_auth_state.dart';
@@ -35,6 +38,8 @@ class _EventsScreenState extends State<EventsScreen> {
     _viewModel = EventsViewModel(
       getEventsUseCase: locator<GetEventsUseCase>(),
       registerForEventUseCase: locator<RegisterForEventUseCase>(),
+      userRepository: locator<UserRepository>(),
+      getFamilyMembersUseCase: locator<GetFamilyMembersUseCase>(),
     );
     _scrollController.addListener(_onScroll);
   }
@@ -249,8 +254,14 @@ class _EventsScreenState extends State<EventsScreen> {
                       onTap: () =>
                           context.push('/events/${event.id}', extra: event),
                       onRegister: () async {
+                        String? childId;
+                        if (_viewModel.showFamilyFeatures) {
+                          childId = await showChildSelectorSheet(context);
+                          if (childId == kAddChildSentinel || !context.mounted) return;
+                        }
                         final success = await _viewModel.registerForEvent(
                           event.id,
+                          childId: childId,
                         );
                         if (!context.mounted) return;
                         if (success) {

@@ -61,7 +61,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.all(spacing.lg),
                     child: profile == null
-                        ? _buildErrorState(theme, spacing)
+                        ? _buildErrorState(context, theme, spacing)
                         : _buildContent(
                             context,
                             profile,
@@ -89,7 +89,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
         _buildProfileHeader(profile, theme, spacing, appColors),
         SizedBox(height: spacing.xl),
         if (profile.hasActiveSubscription && profile.activeSubscription != null)
-          _buildActiveSubscriptionCard(profile, theme, spacing, appColors)
+          _buildActiveSubscriptionCard(context, profile, theme, spacing, appColors)
               .animate()
               .fade(duration: 400.ms)
               .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
@@ -164,6 +164,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
   }
 
   Widget _buildActiveSubscriptionCard(
+    BuildContext context,
     dynamic profile,
     ThemeData theme,
     AppSpacing spacing,
@@ -346,7 +347,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
     );
   }
 
-  Widget _buildErrorState(ThemeData theme, AppSpacing spacing) {
+  Widget _buildErrorState(BuildContext context, ThemeData theme, AppSpacing spacing) {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: spacing.xxl),

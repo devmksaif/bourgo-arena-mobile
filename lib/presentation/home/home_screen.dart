@@ -9,7 +9,6 @@ import 'package:bourgo_arena_mobile/presentation/home/widgets/course_card.dart';
 import 'package:bourgo_arena_mobile/presentation/home/widgets/dashboard_section.dart';
 import 'package:bourgo_arena_mobile/presentation/home/widgets/event_card.dart';
 import 'package:bourgo_arena_mobile/presentation/home/widgets/rotating_service_hero.dart';
-import 'package:bourgo_arena_mobile/presentation/home/widgets/rotating_service_hero_skeleton.dart';
 import 'package:bourgo_arena_mobile/presentation/home/widgets/services_hero_section.dart';
 import 'package:bourgo_arena_mobile/presentation/home/widgets/static_hero_section.dart';
 import 'package:bourgo_arena_mobile/presentation/home/widgets/ticker_strip.dart';
@@ -36,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       getCoursesUseCase: locator(),
       getServicesUseCase: locator(),
       getEventsUseCase: locator(),
-      getUnreadNotificationCountUseCase: locator(),
+      getNotificationsUseCase: locator(),
     );
     _viewModel.loadHomeData();
   }
@@ -109,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onPressed: () async {
                     if (ensureAuthenticated(context)) {
                       await context.push('/notifications');
+                      _viewModel.setUnreadCount(0);
                       _viewModel.refreshUnreadCount();
                     }
                   },
@@ -133,24 +133,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
+                // Horizontal scrollable services carousel (always present)
+                SliverToBoxAdapter(
+                  child: ServicesHeroSection(
+                    services: _viewModel.services,
+                    isLoading: _viewModel.servicesLoading,
+                    error: _viewModel.servicesError,
+                    onRetry: () => _viewModel.loadHomeData(),
+                    onServiceTap: (service) =>
+                        context.push('/services/${service.id}', extra: service),
+                    translate: _viewModel.tr,
+                  ),
+                ),
+                // Hero card shown when services are loaded
                 if (_viewModel.services.isNotEmpty &&
                     !_viewModel.servicesLoading &&
                     _viewModel.servicesError == null)
                   SliverToBoxAdapter(
                     child: RotatingServiceHero(
                       services: _viewModel.services,
-                      onServiceTap: (service) =>
-                          context.push('/services/${service.id}', extra: service),
-                      translate: _viewModel.tr,
-                    ),
-                  )
-                else
-                  SliverToBoxAdapter(
-                    child: ServicesHeroSection(
-                      services: _viewModel.services,
-                      isLoading: _viewModel.servicesLoading,
-                      error: _viewModel.servicesError,
-                      onRetry: () => _viewModel.loadHomeData(),
                       onServiceTap: (service) =>
                           context.push('/services/${service.id}', extra: service),
                       translate: _viewModel.tr,

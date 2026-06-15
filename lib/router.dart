@@ -184,7 +184,9 @@ GoRouter createRouter(
         location == '/events' ||
         location.startsWith('/events/') ||
         location == '/my-events' ||
-        location == '/transactions';
+        location == '/transactions' ||
+        location == '/plans' ||
+        location.startsWith('/plans/');
 
     // Routes that are part of the verification/onboarding flow
     final bool isSetupRoute =

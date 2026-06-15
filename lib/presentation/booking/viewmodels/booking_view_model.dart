@@ -523,7 +523,11 @@ class BookingViewModel extends BaseViewModel {
       final userResult = await _getUserProfileUseCase();
       userResult.when(
         success: (user) {
-          _isFamilyAccount = true;
+          final prefs = user.preferences ?? {};
+          _isFamilyAccount =
+              (prefs['app']?['family_enabled'] as bool? ?? false) ||
+                  user.isParentAccount ||
+                  user.children.isNotEmpty;
           _memberTier = _getMemberTierUseCase(
             subscriptionLevel: user.subscriptionLevel,
           );
@@ -539,6 +543,9 @@ class BookingViewModel extends BaseViewModel {
             _isFamilyAccount = false;
           } else {
             _selectedMember ??= members.isNotEmpty ? members.first : null;
+            if (_familyMembers.length > 1) {
+              _isFamilyAccount = true;
+            }
           }
         },
         failure: (_) {

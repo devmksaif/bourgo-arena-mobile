@@ -27,6 +27,26 @@ class ChildProfile {
     this.createdAt,
   });
 
+  factory ChildProfile.fromMap(Map<String, dynamic> map) {
+    return ChildProfile(
+      id: map['id'] as String? ?? '',
+      firstName: map['firstName'] as String? ?? '',
+      lastName: map['lastName'] as String? ?? '',
+      birthDate: map['birthDate'] is DateTime
+          ? map['birthDate'] as DateTime
+          : DateTime.tryParse(map['birthDate'] as String? ?? '') ?? DateTime.now(),
+      gender: map['gender'] as String?,
+      avatarUrl: map['avatarUrl'] as String?,
+      status: map['status'] as String? ?? 'active',
+      isArchived: map['isArchived'] as bool? ?? false,
+      hasActiveSubscription: map['hasActiveSubscription'] as bool? ?? false,
+      activeSubscription: map['activeSubscription'] as Subscription?,
+      createdAt: map['createdAt'] is DateTime
+          ? map['createdAt'] as DateTime
+          : DateTime.tryParse(map['createdAt'] as String? ?? ''),
+    );
+  }
+
   ChildProfile copyWith({
     String? firstName,
     String? lastName,

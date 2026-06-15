@@ -124,6 +124,19 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
     } else {
       final regsResult = await _eventRepository.getAccountRegistrations();
       regsResult.when(success: (r) => _allRegistrations = r, failure: (_) {});
+
+      final membersResult = await _getFamilyMembersUseCase();
+      List<FamilyMember> members = [];
+      membersResult.when(success: (m) => members = m, failure: (_) {});
+      if (members.length > 1) {
+        _showFamilyFeatures = true;
+        _familyMembers = members;
+        _selectedMember ??= members.firstWhere(
+          (m) => m.isPrimary,
+          orElse: () => members.first,
+        );
+        _updateSelectedMemberStatus();
+      }
     }
     notifyListeners();
   }

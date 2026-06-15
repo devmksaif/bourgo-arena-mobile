@@ -1,3 +1,4 @@
+import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
@@ -7,6 +8,8 @@ import 'package:bourgo_arena_mobile/domain/usecases/family/book_child_session_us
 import 'package:bourgo_arena_mobile/domain/usecases/family/get_child_available_sessions_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/app_shimmer.dart';
 import '../../common/widgets/app_toast.dart';
+import 'package:bourgo_arena_mobile/presentation/common/widgets/celebration_overlay.dart';
+import 'package:bourgo_arena_mobile/presentation/common/widgets/confirm_action_modal.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/pressable_card.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/sub_screen_app_bar.dart';
 import 'package:bourgo_arena_mobile/presentation/family_child/viewmodels/child_sessions_view_model.dart';
@@ -56,128 +59,118 @@ class _ChildSessionsScreenState extends State<ChildSessionsScreen> {
   }
 
   void _bookSession(CourseSession session) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        DateTime selectedDate = DateTime.now();
-        final dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        final dayName = session.dayOfWeek >= 1 && session.dayOfWeek <= 7
-            ? dayNames[session.dayOfWeek - 1]
-            : '';
+    final selectedDate = ValueNotifier<DateTime>(DateTime.now());
+    final dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final dayName = session.dayOfWeek >= 1 && session.dayOfWeek <= 7
+        ? dayNames[session.dayOfWeek - 1]
+        : '';
 
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Text(
-                AppLocalizations.of(context)!.familyChildSessionsBookTitle,
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    session.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${AppLocalizations.of(context)!.familyChildSessionsBookDay} $dayName',
-                  ),
-                  Text(
-                    '${AppLocalizations.of(context)!.familyChildSessionsBookTime} ${session.startTime} - ${session.endTime}',
-                  ),
-                  Text(
-                    '${AppLocalizations.of(context)!.familyChildSessionsBookSpots} ${session.remainingSpots}/${session.capacity}',
-                  ),
-                  if (session.isFull) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      AppLocalizations.of(context)!.familyChildSessionsBookFull,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  if (!session.isFull)
-                    TextButton(
-                      onPressed: () async {
-                        final date = await showDatePicker(
-                          context: context,
-                          initialDate: selectedDate,
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(
-                            const Duration(days: 30),
-                          ),
-                        );
-                        if (date != null) {
-                          setDialogState(() => selectedDate = date);
-                        }
-                      },
-                      child: Text(
-                        '${AppLocalizations.of(context)!.familyChildSessionsBookDate} ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
-                      ),
-                    ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    AppHaptics.light();
-                    Navigator.pop(dialogContext);
-                  },
-                  child: Text(
-                    AppLocalizations.of(context)!.familyChildSessionsBookCancel,
-                  ),
+    ConfirmActionModal.show(
+      context: context,
+      icon: Symbols.sports_kabaddi,
+      title: AppLocalizations.of(context)!.familyChildSessionsBookTitle,
+      message: session.isFull
+          ? AppLocalizations.of(context)!.familyChildSessionsBookFull
+          : null,
+      cancelLabel: AppLocalizations.of(context)!.familyChildSessionsBookCancel,
+      confirmLabel: session.isFull
+          ? null
+          : AppLocalizations.of(context)!.familyChildSessionsBookConfirm,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            session.title.toUpperCase(),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: Theme.of(context).colorScheme.primary,
+                  fontFamily: AppConstants.displayFontFamily,
+                  letterSpacing: 1,
                 ),
-                if (!session.isFull)
-                  ElevatedButton(
-                    onPressed: () async {
-                      AppHaptics.light();
-                      Navigator.pop(dialogContext);
-                      final dateStr =
-                          '${selectedDate.year}-'
-                          '${selectedDate.month.toString().padLeft(2, '0')}-'
-                          '${selectedDate.day.toString().padLeft(2, '0')}';
-                      final booking = await _viewModel.bookSession(
-                        childId: widget.childId,
-                        sessionId: session.id,
-                        date: dateStr,
-                      );
-                      if (context.mounted) {
-                        if (booking != null) {
-                          AppHaptics.success();
-                        } else {
-                          AppHaptics.error();
-                        }
-                        AppToast.show(
-                          context,
-                          booking != null
-                              ? AppLocalizations.of(
-                                  context,
-                                )!.familyChildSessionsBookSuccess
-                              : _viewModel.errorMessage ??
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.familyChildSessionsBookFailure,
-                          type: booking != null
-                              ? AppToastType.success
-                              : AppToastType.error,
-                        );
-                        if (booking != null) _viewModel.load(widget.childId);
-                      }
-                    },
-                    child: Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.familyChildSessionsBookConfirm,
-                    ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _DetailChip(
+                icon: Symbols.calendar_today,
+                label: dayName,
+              ),
+              const SizedBox(width: 12),
+              _DetailChip(
+                icon: Symbols.schedule,
+                label: '${session.startTime} - ${session.endTime}',
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _DetailChip(
+            icon: Symbols.group,
+            label:
+                '${session.remainingSpots}/${session.capacity} ${AppLocalizations.of(context)!.familyChildSessionsBookSpots}',
+          ),
+          if (!session.isFull) ...[
+            const SizedBox(height: 16),
+            ValueListenableBuilder<DateTime>(
+              valueListenable: selectedDate,
+              builder: (context, date, _) {
+                return TextButton.icon(
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: date,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(
+                        const Duration(days: 30),
+                      ),
+                    );
+                    if (picked != null) selectedDate.value = picked;
+                  },
+                  icon: const Icon(Symbols.calendar_month, size: 18),
+                  label: Text(
+                    '${AppLocalizations.of(context)!.familyChildSessionsBookDate} ${date.day}/${date.month}/${date.year}',
                   ),
-              ],
-            );
-          },
-        );
-      },
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+      onConfirm: session.isFull
+          ? null
+          : (ctx) async {
+              final date = selectedDate.value;
+              final dateStr =
+                  '${date.year}-'
+                  '${date.month.toString().padLeft(2, '0')}-'
+                  '${date.day.toString().padLeft(2, '0')}';
+              final booking = await _viewModel.bookSession(
+                childId: widget.childId,
+                sessionId: session.id,
+                date: dateStr,
+              );
+              if (!ctx.mounted) return true;
+              if (booking != null) {
+                AppHaptics.success();
+                CelebrationOverlay.show(ctx);
+                AppToast.show(
+                  ctx,
+                  AppLocalizations.of(ctx)!.familyChildSessionsBookSuccess,
+                  type: AppToastType.success,
+                );
+                _viewModel.load(widget.childId);
+              } else {
+                AppHaptics.error();
+                AppToast.show(
+                  ctx,
+                  _viewModel.errorMessage ??
+                      AppLocalizations.of(ctx)!.familyChildSessionsBookFailure,
+                  type: AppToastType.error,
+                );
+              }
+              return true;
+            },
     );
   }
 
@@ -503,5 +496,38 @@ class _SessionCard extends StatelessWidget {
         .animate(delay: (index.clamp(0, 8) * 50).ms)
         .fadeIn(duration: 350.ms)
         .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic);
+  }
+}
+
+class _DetailChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _DetailChip({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

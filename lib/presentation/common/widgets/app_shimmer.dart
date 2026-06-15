@@ -67,28 +67,18 @@ class AppShimmer extends StatelessWidget {
     );
   }
 
-  /// Convenience: a large card skeleton (e.g., for profile, points cards).
+  /// Convenience: a card-shaped skeleton block.
   static Widget card({
     double height = 120,
     double width = double.infinity,
     double borderRadius = 24,
-    EdgeInsetsGeometry padding = const EdgeInsets.all(24),
   }) {
     return Container(
       width: width,
       height: height,
-      padding: padding,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          block(width: 80, height: 20, borderRadius: 8),
-          const SizedBox(height: 16),
-          block(width: 200, height: 40, borderRadius: 8),
-        ],
       ),
     );
   }

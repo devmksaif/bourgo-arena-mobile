@@ -171,7 +171,7 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
       isParentAccount: _data['isParentAccount'] == true,
       children:
           (_data['familyMembers'] as List<dynamic>?)
-              ?.map((e) => e as ChildProfile)
+              ?.map((e) => e is ChildProfile ? e : ChildProfile.fromMap(e as Map<String, dynamic>))
               .toList() ??
           const [],
     );
@@ -192,57 +192,62 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
       _isSubmitting = true;
     });
 
-    final completeRegistrationUseCase = locator<CompleteRegistrationUseCase>();
-    final authStateNotifier = locator<AuthStateNotifier>();
-    final result = await completeRegistrationUseCase(_buildRegistrationUser());
+    try {
+      final completeRegistrationUseCase = locator<CompleteRegistrationUseCase>();
+      final authStateNotifier = locator<AuthStateNotifier>();
+      final result = await completeRegistrationUseCase(_buildRegistrationUser());
 
-    if (!mounted) {
-      return;
-    }
+      if (!mounted) return;
 
-    result.fold(
-      onSuccess: (_) {
-        if (_avatarFilePath != null) {
-          unawaited(locator<AuthRepository>().uploadAvatar(_avatarFilePath!));
-        }
+      result.fold(
+        onSuccess: (_) {
+          if (_avatarFilePath != null) {
+            unawaited(locator<AuthRepository>().uploadAvatar(_avatarFilePath!));
+          }
 
-        final currentState = authStateNotifier.state;
-        final onboardingCompleted =
-            authStateNotifier.session.verificationData?.onboardingCompleted ??
-            false;
+          final currentState = authStateNotifier.state;
+          final onboardingCompleted =
+              authStateNotifier.session.verificationData?.onboardingCompleted ??
+              false;
 
-        if (currentState == AuthState.authenticated) {
-          GoRouter.of(context).go('/home');
-        } else if (currentState == AuthState.pendingAdditionalVerification &&
-            onboardingCompleted) {
-          GoRouter.of(context).go(
-            '/verify-additional-method',
-            extra: const {'from_onboarding': true},
-          );
-        } else if (currentState == AuthState.pendingVerification) {
-          GoRouter.of(context).go('/verification-method');
-        } else if (currentState == AuthState.pendingOnboarding ||
-            !onboardingCompleted) {
-          GoRouter.of(context).go('/account-setup', extra: _data);
-        } else {
-          AppToast.show(
-            context,
-            AppLocalizations.of(context)!.accountSetupSessionExpired,
-            type: AppToastType.info,
-          );
-          GoRouter.of(context).go('/login');
-        }
-      },
-      onFailure: (failure) {
+          if (currentState == AuthState.authenticated) {
+            GoRouter.of(context).go('/home');
+          } else if (currentState == AuthState.pendingAdditionalVerification &&
+              onboardingCompleted) {
+            GoRouter.of(context).go(
+              '/verify-additional-method',
+              extra: const {'from_onboarding': true},
+            );
+          } else if (currentState == AuthState.pendingVerification) {
+            GoRouter.of(context).go('/verification-method');
+          } else if (currentState == AuthState.pendingOnboarding ||
+              !onboardingCompleted) {
+            GoRouter.of(context).go('/account-setup', extra: _data);
+          } else {
+            AppToast.show(
+              context,
+              AppLocalizations.of(context)!.accountSetupSessionExpired,
+              type: AppToastType.info,
+            );
+            GoRouter.of(context).go('/login');
+          }
+        },
+        onFailure: (failure) {
+          AppHaptics.error();
+          AppToast.show(context, failure.message, type: AppToastType.error);
+        },
+      );
+    } catch (e) {
+      if (mounted) {
         AppHaptics.error();
-        AppToast.show(context, failure.message, type: AppToastType.error);
-      },
-    );
-
-    if (mounted) {
-      setState(() {
-        _isSubmitting = false;
-      });
+        AppToast.show(context, e.toString(), type: AppToastType.error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
     }
   }
 

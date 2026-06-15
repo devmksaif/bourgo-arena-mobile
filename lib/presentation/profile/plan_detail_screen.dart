@@ -1,6 +1,7 @@
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
+import 'package:bourgo_arena_mobile/core/utils/auth_utils.dart';
 import 'package:bourgo_arena_mobile/domain/entities/plan.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/app_toast.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/sub_screen_app_bar.dart';
@@ -56,6 +57,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
 
   Future<void> _subscribe() async {
     if (_viewModel.plan == null) return;
+    if (!ensureAuthenticated(context)) return;
 
     final result = await _viewModel.subscribe();
 

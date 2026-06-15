@@ -10,8 +10,9 @@ import 'package:bourgo_arena_mobile/domain/entities/service.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/notification/get_unread_notification_count_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/notification/get_notifications_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/entities/auth_state.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 
 class HomeViewModel extends BaseViewModel with Translatable {
@@ -19,7 +20,7 @@ class HomeViewModel extends BaseViewModel with Translatable {
   final GetCoursesUseCase _getCoursesUseCase;
   final GetServicesUseCase _getServicesUseCase;
   final GetEventsUseCase _getEventsUseCase;
-  final GetUnreadNotificationCountUseCase _getUnreadNotificationCountUseCase;
+  final GetNotificationsUseCase _getNotificationsUseCase;
 
   bool _isDisposed = false;
   Timer? _pollTimer;
@@ -29,12 +30,12 @@ class HomeViewModel extends BaseViewModel with Translatable {
     required GetCoursesUseCase getCoursesUseCase,
     required GetServicesUseCase getServicesUseCase,
     required GetEventsUseCase getEventsUseCase,
-    required GetUnreadNotificationCountUseCase getUnreadNotificationCountUseCase,
+    required GetNotificationsUseCase getNotificationsUseCase,
   }) : _getActivitiesUseCase = getActivitiesUseCase,
        _getCoursesUseCase = getCoursesUseCase,
        _getServicesUseCase = getServicesUseCase,
        _getEventsUseCase = getEventsUseCase,
-       _getUnreadNotificationCountUseCase = getUnreadNotificationCountUseCase;
+       _getNotificationsUseCase = getNotificationsUseCase;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -72,8 +73,13 @@ class HomeViewModel extends BaseViewModel with Translatable {
 
   Future<void> loadHomeData() async {
     if (_isDisposed) return;
-    if (!locator<AuthStateNotifier>().isAuthenticated) {
+    final authState = locator<AuthStateNotifier>().state;
+    if (authState == AuthState.unauthenticated) {
       _isLoading = false;
+      _servicesLoading = false;
+      _eventsLoading = false;
+      _coursesLoading = false;
+      _activitiesLoading = false;
       notifyListeners();
       return;
     }
@@ -81,13 +87,14 @@ class HomeViewModel extends BaseViewModel with Translatable {
     _isLoading = true;
     notifyListeners();
 
+    final isGuest = authState == AuthState.guest;
     await Future.wait([
       _loadEvents(),
       _loadCourses(),
       _loadActivities(),
       _loadServices(),
-      _loadUnreadNotificationCount(),
-    ]);
+      if (!isGuest) _loadUnreadNotificationCount(),
+    ]).catchError((_) => <void>[]);
 
     if (!_isDisposed) {
       _isLoading = false;
@@ -98,92 +105,105 @@ class HomeViewModel extends BaseViewModel with Translatable {
   }
 
   Future<void> _loadEvents() async {
-    if (!locator<AuthStateNotifier>().isAuthenticated) return;
     _eventsLoading = true;
     _eventsError = null;
     notifyListeners();
-    final result = await _getEventsUseCase();
-    if (_isDisposed) return;
-    result.when(
-      success: (data) {
-        _events = data.take(5).toList();
-        _translateEvents(_events);
-      },
-      failure: (f) {
-        _eventsError = f.message;
-      },
-    );
+    try {
+      final result = await _getEventsUseCase();
+      if (_isDisposed) return;
+      result.when(
+        success: (data) {
+          _events = data.take(5).toList();
+          _translateEvents(_events);
+        },
+        failure: (f) {
+          _eventsError = f.message;
+        },
+      );
+    } catch (_) {
+      _eventsError = 'Failed to load events';
+    }
     _eventsLoading = false;
     notifyListeners();
   }
 
   Future<void> _loadCourses() async {
-    if (!locator<AuthStateNotifier>().isAuthenticated) return;
     _coursesLoading = true;
     _coursesError = null;
     notifyListeners();
-    final result = await _getCoursesUseCase();
-    if (_isDisposed) return;
-    result.when(
-      success: (data) {
-        _courses = data.take(5).toList();
-        _translateCourses(_courses);
-      },
-      failure: (f) {
-        _coursesError = f.message;
-      },
-    );
+    try {
+      final result = await _getCoursesUseCase();
+      if (_isDisposed) return;
+      result.when(
+        success: (data) {
+          _courses = data.take(5).toList();
+          _translateCourses(_courses);
+        },
+        failure: (f) {
+          _coursesError = f.message;
+        },
+      );
+    } catch (_) {
+      _coursesError = 'Failed to load courses';
+    }
     _coursesLoading = false;
     notifyListeners();
   }
 
   Future<void> _loadActivities() async {
-    if (!locator<AuthStateNotifier>().isAuthenticated) return;
     _activitiesLoading = true;
     _activitiesError = null;
     notifyListeners();
-    final result = await _getActivitiesUseCase();
-    if (_isDisposed) return;
-    result.when(
-      success: (data) {
-        _activities = data.take(5).toList();
-        _translateActivities(_activities);
-      },
-      failure: (f) {
-        _activitiesError = f.message;
-      },
-    );
+    try {
+      final result = await _getActivitiesUseCase();
+      if (_isDisposed) return;
+      result.when(
+        success: (data) {
+          _activities = data.take(5).toList();
+          _translateActivities(_activities);
+        },
+        failure: (f) {
+          _activitiesError = f.message;
+        },
+      );
+    } catch (_) {
+      _activitiesError = 'Failed to load activities';
+    }
     _activitiesLoading = false;
     notifyListeners();
   }
 
   Future<void> _loadServices() async {
-    if (!locator<AuthStateNotifier>().isAuthenticated) return;
     _servicesLoading = true;
     _servicesError = null;
     notifyListeners();
-    final result = await _getServicesUseCase();
-    if (_isDisposed) return;
-    result.when(
-      success: (data) {
-        _services = data.take(5).toList();
-        _translateServices(_services);
-      },
-      failure: (f) {
-        _servicesError = f.message;
-      },
-    );
+    try {
+      final result = await _getServicesUseCase();
+      if (_isDisposed) return;
+      result.when(
+        success: (data) {
+          _services = data.take(5).toList();
+          _translateServices(_services);
+        },
+        failure: (f) {
+          _servicesError = f.message;
+        },
+      );
+    } catch (_) {
+      _servicesError = 'Failed to load services';
+    }
     _servicesLoading = false;
     notifyListeners();
   }
 
   Future<void> _loadUnreadNotificationCount() async {
     if (!locator<AuthStateNotifier>().isAuthenticated) return;
-    final result = await _getUnreadNotificationCountUseCase();
+    final result = await _getNotificationsUseCase(page: 1);
     if (_isDisposed) return;
     result.when(
-      success: (count) {
-        _unreadNotificationCount = count;
+      success: (paginated) {
+        _unreadNotificationCount =
+            paginated.data.where((n) => !n.isRead).length;
       },
       failure: (_) {},
     );
@@ -229,6 +249,12 @@ class HomeViewModel extends BaseViewModel with Translatable {
       if (desc != null && desc.isNotEmpty) texts.add(desc);
     }
     translateFields(texts);
+  }
+
+  void setUnreadCount(int count) {
+    if (_isDisposed) return;
+    _unreadNotificationCount = count;
+    notifyListeners();
   }
 
   Future<void> refreshUnreadCount() async {
