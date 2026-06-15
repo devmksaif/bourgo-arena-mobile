@@ -13,12 +13,14 @@ class TranslationService {
   TranslationService({
     required TranslationCache cache,
     required String apiKey,
+    Dio? dio,
   })  : _cache = cache,
         _apiKey = apiKey,
-        _dio = Dio(BaseOptions(
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 15),
-        ));
+        _dio = dio ??
+            Dio(BaseOptions(
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 15),
+            ));
 
   String? cached(String targetLocale, String sourceText) {
     return _cache.get(targetLocale, sourceText);
