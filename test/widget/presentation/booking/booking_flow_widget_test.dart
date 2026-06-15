@@ -78,6 +78,7 @@ void main() {
     when(() => mockViewModel.depositAmount).thenReturn(0.0);
     when(() => mockViewModel.selectedMember).thenReturn(null);
     when(() => mockViewModel.familyMembers).thenReturn(const <FamilyMember>[]);
+    when(() => mockViewModel.unavailableSlotIds).thenReturn(<String>{});
 
     when(() => mockViewModel.addListener(any())).thenAnswer((invocation) {
       listener = invocation.positionalArguments[0] as VoidCallback;
