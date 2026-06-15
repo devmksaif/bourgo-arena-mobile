@@ -18,8 +18,8 @@ class HomeActivityCard extends StatelessWidget {
     this.translate,
   });
 
-  String _tr(String text) =>
-      translate != null ? translate!(text) : text;
+  String _tr(String? text) =>
+      translate != null ? translate!(text ?? '') : (text ?? '');
 
   @override
   Widget build(BuildContext context) {

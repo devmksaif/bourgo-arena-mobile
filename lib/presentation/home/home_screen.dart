@@ -123,23 +123,24 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: ServicesHeroSection(
-                    services: _viewModel.services,
-                    isLoading: _viewModel.servicesLoading,
-                    error: _viewModel.servicesError,
-                    onRetry: () => _viewModel.loadHomeData(),
-                    onServiceTap: (service) =>
-                        context.push('/services/${service.id}', extra: service),
-                    translate: _viewModel.tr,
-                  ),
-                ),
-                if (_viewModel.servicesLoading)
-                  const SliverToBoxAdapter(child: RotatingServiceHeroSkeleton())
-                else if (_viewModel.services.isNotEmpty)
+                if (_viewModel.services.isNotEmpty &&
+                    !_viewModel.servicesLoading &&
+                    _viewModel.servicesError == null)
                   SliverToBoxAdapter(
                     child: RotatingServiceHero(
                       services: _viewModel.services,
+                      onServiceTap: (service) =>
+                          context.push('/services/${service.id}', extra: service),
+                      translate: _viewModel.tr,
+                    ),
+                  )
+                else
+                  SliverToBoxAdapter(
+                    child: ServicesHeroSection(
+                      services: _viewModel.services,
+                      isLoading: _viewModel.servicesLoading,
+                      error: _viewModel.servicesError,
+                      onRetry: () => _viewModel.loadHomeData(),
                       onServiceTap: (service) =>
                           context.push('/services/${service.id}', extra: service),
                       translate: _viewModel.tr,

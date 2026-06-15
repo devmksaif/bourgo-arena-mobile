@@ -283,7 +283,9 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
           Icon(Symbols.bolt, size: 14, color: theme.colorScheme.primary),
           const SizedBox(width: 6),
           Text(
-            _viewModel.plan!.service!.name?.toUpperCase() ?? AppLocalizations.of(context)!.commonServiceFallback,
+            _viewModel.plan?.service?.name != null
+                ? _viewModel.tr(_viewModel.plan!.service!.name!).toUpperCase()
+                : AppLocalizations.of(context)!.commonServiceFallback,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
