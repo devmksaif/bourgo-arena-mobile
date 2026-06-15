@@ -2411,6 +2411,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get offlineRetryButton => 'Réessayer';
+
   @override
   String get homeGoodMorning => 'BONJOUR';
 
@@ -2436,7 +2437,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonUnknownPlan => 'Plan Inconnu';
 
   @override
-  String commonDaysRemaining(Object days) => '$days jours restants';
+  String commonDaysRemaining(Object days) {
+    return '$days jours restants';
+  }
 
   @override
   String get commonServiceFallback => 'SERVICE';
@@ -2472,34 +2475,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get planDetailNotAvailable => 'Plan non disponible';
 
   @override
-  String planDetailDurationDays(Object days) => '$days JOURS';
+  String planDetailDurationDays(Object days) {
+    return '$days JOURS';
+  }
 
   @override
-  String planDetailServiceLabel(Object name) => 'Service : $name';
+  String planDetailServiceLabel(Object name) {
+    return 'Service : $name';
+  }
 
   @override
-  String planDetailPriceButton(Object action, Object price, Object currency) => '$action  —  $price $currency';
+  String planDetailPriceButton(Object action, Object currency, Object price) {
+    return '$action  —  $price $currency';
+  }
 
   @override
-  String planDetailSubscriptionPeriod(Object price) => '$price/mois';
+  String planDetailSubscriptionPeriod(Object price) {
+    return '$price/mois';
+  }
 
   @override
   String get eventsDetailUnknownStatus => 'inconnu';
 
   @override
-  String eventsDetailRegisterTitleFor(Object name) => 'Inscription pour $name';
+  String eventsDetailRegisterTitleFor(Object name) {
+    return 'Inscription pour $name';
+  }
 
   @override
-  String eventsDetailWithdrawPrompt(Object name, Object event) => 'Retirer $name de $event ?';
+  String eventsDetailWithdrawPrompt(Object event, Object name) {
+    return 'Retirer $name de $event ?';
+  }
 
   @override
-  String eventsDetailParticipantsFormat(Object count, Object max) => '$count / $max Participants';
+  String eventsDetailParticipantsFormat(Object count, Object max) {
+    return '$count / $max Participants';
+  }
 
   @override
-  String eventsDetailDateRange(Object start, Object end) => '$start – $end';
+  String eventsDetailDateRange(Object end, Object start) {
+    return '$start – $end';
+  }
 
   @override
-  String eventsDetailParticipantLabel(Object name) => 'Participant : $name';
+  String eventsDetailParticipantLabel(Object name) {
+    return 'Participant : $name';
+  }
 
   @override
   String get filterAll => 'Tous';
@@ -2568,28 +2589,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventStatusCompleted => 'TERMINÉ';
 
   @override
-  String bookingPayDepositText(Object percent) => 'Acompte de $percent%';
+  String bookingPayDepositText(Object percent) {
+    return 'Acompte de $percent%';
+  }
 
   @override
-  String paymentDepositButton(Object action, Object percent, Object price, Object currency) => '$action Acompte $percent% — $price $currency';
+  String paymentDepositButton(
+    Object action,
+    Object currency,
+    Object percent,
+    Object price,
+  ) {
+    return '$action Acompte $percent% — $price $currency';
+  }
 
   @override
-  String sessionTimeRange(Object start, Object end) => '$start - $end';
+  String sessionTimeRange(Object end, Object start) {
+    return '$start - $end';
+  }
 
   @override
-  String activityCapacity(Object capacity) => 'Capacité : $capacity';
+  String activityCapacity(Object capacity) {
+    return 'Capacité : $capacity';
+  }
 
   @override
-  String serviceDetailStatPlans(Object count) => '$count plans';
+  String serviceDetailStatPlans(Object count) {
+    return '$count plans';
+  }
 
   @override
-  String serviceDetailStatCourses(Object count) => '$count cours';
+  String serviceDetailStatCourses(Object count) {
+    return '$count cours';
+  }
 
   @override
-  String serviceDetailStatEvents(Object count) => '$count événements';
+  String serviceDetailStatEvents(Object count) {
+    return '$count événements';
+  }
 
   @override
-  String serviceDetailStatActivities(Object count) => '$count activités';
+  String serviceDetailStatActivities(Object count) {
+    return '$count activités';
+  }
 
   @override
   String get paymentGatewayFidelity => 'Fidelity';
@@ -2613,7 +2655,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentTypeReservation => 'Réservation';
 
   @override
-  String subscriptionFromDate(Object date) => 'Depuis $date';
+  String subscriptionFromDate(Object date) {
+    return 'Depuis $date';
+  }
 
   @override
   String get childStatusUpcoming => 'À VENIR';
@@ -2622,7 +2666,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get childStatusCompleted => 'TERMINÉ';
 
   @override
-  String get authOtpInvalidFormat => 'Format invalide. Veuillez saisir un code à 6 chiffres.';
+  String get authOtpInvalidFormat =>
+      'Format invalide. Veuillez saisir un code à 6 chiffres.';
 
   @override
-  String get authFieldsRequired => 'Veuillez compléter tous les champs';}
+  String get authFieldsRequired => 'Veuillez compléter tous les champs';
+}

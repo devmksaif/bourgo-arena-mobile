@@ -10,8 +10,12 @@ import 'package:material_symbols_icons/symbols.dart';
 
 class EventTile extends StatelessWidget {
   final Event event;
+  final String Function(String)? translate;
 
-  const EventTile({super.key, required this.event});
+  const EventTile({super.key, required this.event, this.translate});
+
+  String _tr(String? text) =>
+      translate != null ? translate!(text ?? '') : (text ?? '');
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +98,7 @@ class EventTile extends StatelessWidget {
                           if (event.format != null)
                             _miniChip(
                               theme,
-                              event.format!,
+                              _tr(event.format),
                               theme.colorScheme.primary,
                             ),
                           const SizedBox(width: 6),
@@ -115,7 +119,7 @@ class EventTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      event.name?.toUpperCase() ?? '',
+                      _tr(event.name).toUpperCase(),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontFamily: AppConstants.displayFontFamily,
                         fontWeight: FontWeight.w900,
@@ -129,7 +133,7 @@ class EventTile extends StatelessWidget {
                         event.description!.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(
-                        event.description!,
+                        _tr(event.description),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(

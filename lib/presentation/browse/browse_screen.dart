@@ -99,7 +99,7 @@ class _BrowseScreenState extends State<BrowseScreen>
                     '/courses/${course.id}',
                     extra: course,
                   ),
-                  child: CourseCard(course: course),
+                  child: CourseCard(course: course, translate: _viewModel.tr),
                 ),
               ),
               BrowseTab<Activity>(
@@ -114,7 +114,7 @@ class _BrowseScreenState extends State<BrowseScreen>
                     '/activities/${activity.id}',
                     extra: activity,
                   ),
-                  child: ActivityCard(activity: activity),
+                  child: ActivityCard(activity: activity, translate: _viewModel.tr),
                 ),
               ),
               BrowseTab<Event>(
@@ -123,7 +123,8 @@ class _BrowseScreenState extends State<BrowseScreen>
                 searchHint: AppLocalizations.of(context)!.browseSearchEventsHint,
                 searchText: (e) => '${e.name ?? ''} ${e.description ?? ''}',
                 skeletonType: SkeletonCardType.event,
-                itemBuilder: (context, event) => EventTile(event: event),
+                itemBuilder: (context, event) =>
+                    EventTile(event: event, translate: _viewModel.tr),
               ),
             ],
           );

@@ -13,6 +13,7 @@ class ServicesHeroSection extends StatelessWidget {
   final String? error;
   final VoidCallback onRetry;
   final void Function(Service service) onServiceTap;
+  final String Function(String)? translate;
 
   const ServicesHeroSection({
     super.key,
@@ -21,7 +22,11 @@ class ServicesHeroSection extends StatelessWidget {
     this.error,
     required this.onRetry,
     required this.onServiceTap,
+    this.translate,
   });
+
+  String _tr(String text) =>
+      translate != null ? translate!(text) : text;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +155,7 @@ class ServicesHeroSection extends StatelessWidget {
                             vertical: 8,
                           ),
                           child: Text(
-                            service.name.toUpperCase(),
+                            _tr(service.name).toUpperCase(),
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w900,
                               fontSize: 10,

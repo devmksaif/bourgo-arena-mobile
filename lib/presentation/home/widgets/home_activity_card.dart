@@ -9,8 +9,17 @@ import 'package:material_symbols_icons/symbols.dart';
 class HomeActivityCard extends StatelessWidget {
   final Activity activity;
   final VoidCallback onTap;
+  final String Function(String)? translate;
 
-  const HomeActivityCard({super.key, required this.activity, required this.onTap});
+  const HomeActivityCard({
+    super.key,
+    required this.activity,
+    required this.onTap,
+    this.translate,
+  });
+
+  String _tr(String text) =>
+      translate != null ? translate!(text) : text;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +67,7 @@ class HomeActivityCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      activity.title.toUpperCase(),
+                      _tr(activity.title).toUpperCase(),
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontFamily: AppConstants.displayFontFamily,
                         fontWeight: FontWeight.w900,

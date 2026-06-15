@@ -10,8 +10,17 @@ import 'package:material_symbols_icons/symbols.dart';
 class HomeEventCard extends StatelessWidget {
   final Event event;
   final VoidCallback onTap;
+  final String Function(String)? translate;
 
-  const HomeEventCard({super.key, required this.event, required this.onTap});
+  const HomeEventCard({
+    super.key,
+    required this.event,
+    required this.onTap,
+    this.translate,
+  });
+
+  String _tr(String? text) =>
+      translate != null ? translate!(text ?? '') : (text ?? '');
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +59,9 @@ class HomeEventCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      event.name?.toUpperCase() ?? AppLocalizations.of(context)!.homeEventFallback,
+                      _tr(event.name).toUpperCase().isEmpty
+                          ? AppLocalizations.of(context)!.homeEventFallback
+                          : _tr(event.name).toUpperCase(),
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontFamily: AppConstants.displayFontFamily,
                         fontWeight: FontWeight.w900,

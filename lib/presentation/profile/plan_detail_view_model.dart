@@ -1,4 +1,5 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
+import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/repositories/api_plan_repository.dart';
 import 'package:bourgo_arena_mobile/domain/core/app_error_code.dart';
@@ -10,7 +11,7 @@ import 'package:bourgo_arena_mobile/domain/usecases/subscription/get_active_subs
 import 'package:bourgo_arena_mobile/domain/usecases/subscription/subscribe_to_plan_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/buy_child_subscription_use_case.dart';
 
-class PlanDetailViewModel extends BaseViewModel {
+class PlanDetailViewModel extends BaseViewModel with Translatable {
   final ApiPlanRepository _planRepository;
   final UserRepository _userRepository;
   final GetActiveSubscriptionsUseCase _getActiveSubscriptionsUseCase;
@@ -123,6 +124,7 @@ class PlanDetailViewModel extends BaseViewModel {
       success: (plan) {
         _plan = plan;
         _isLoading = false;
+        _translatePlan(plan);
       },
       failure: (failure) {
         _errorMessage = failure.message;
@@ -161,6 +163,23 @@ class PlanDetailViewModel extends BaseViewModel {
     if (failure is! ValidationFailure) return false;
     final msg = failure.message.toLowerCase();
     return msg.contains('children only') || msg.contains('child only');
+  }
+
+  void _translatePlan(Plan plan) {
+    final texts = <String>[];
+    if (plan.name.isNotEmpty) texts.add(plan.name);
+    final desc = plan.description;
+    if (desc != null && desc.isNotEmpty) texts.add(desc);
+    final billing = plan.billingCycle;
+    if (billing != null && billing.isNotEmpty) texts.add(billing);
+    final service = plan.service;
+    if (service != null) {
+      final sName = service.name;
+      final sDesc = service.description;
+      if (sName != null && sName.isNotEmpty) texts.add(sName);
+      if (sDesc != null && sDesc.isNotEmpty) texts.add(sDesc);
+    }
+    translateFields(texts);
   }
 
   bool get isAlreadySubscribed {

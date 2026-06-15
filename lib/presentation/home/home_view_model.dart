@@ -1,5 +1,6 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
+import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
@@ -11,7 +12,7 @@ import 'package:bourgo_arena_mobile/domain/usecases/notification/get_unread_noti
 import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 
-class HomeViewModel extends BaseViewModel {
+class HomeViewModel extends BaseViewModel with Translatable {
   final GetActivitiesUseCase _getActivitiesUseCase;
   final GetCoursesUseCase _getCoursesUseCase;
   final GetServicesUseCase _getServicesUseCase;
@@ -101,6 +102,7 @@ class HomeViewModel extends BaseViewModel {
     result.when(
       success: (data) {
         _events = data.take(5).toList();
+        _translateEvents(_events);
       },
       failure: (f) {
         _eventsError = f.message;
@@ -120,6 +122,7 @@ class HomeViewModel extends BaseViewModel {
     result.when(
       success: (data) {
         _courses = data.take(5).toList();
+        _translateCourses(_courses);
       },
       failure: (f) {
         _coursesError = f.message;
@@ -139,6 +142,7 @@ class HomeViewModel extends BaseViewModel {
     result.when(
       success: (data) {
         _activities = data.take(5).toList();
+        _translateActivities(_activities);
       },
       failure: (f) {
         _activitiesError = f.message;
@@ -158,6 +162,7 @@ class HomeViewModel extends BaseViewModel {
     result.when(
       success: (data) {
         _services = data.take(5).toList();
+        _translateServices(_services);
       },
       failure: (f) {
         _servicesError = f.message;
@@ -178,6 +183,47 @@ class HomeViewModel extends BaseViewModel {
       failure: (_) {},
     );
     notifyListeners();
+  }
+
+  void _translateEvents(List<Event> events) {
+    final texts = <String>[];
+    for (final e in events) {
+      final name = e.name;
+      final sportType = e.sportType;
+      if (name != null && name.isNotEmpty) texts.add(name);
+      if (sportType != null && sportType.isNotEmpty) texts.add(sportType);
+    }
+    translateFields(texts);
+  }
+
+  void _translateCourses(List<Course> courses) {
+    final texts = <String>[];
+    for (final c in courses) {
+      if (c.name.isNotEmpty) texts.add(c.name);
+      final desc = c.description;
+      if (desc != null && desc.isNotEmpty) texts.add(desc);
+    }
+    translateFields(texts);
+  }
+
+  void _translateActivities(List<Activity> activities) {
+    final texts = <String>[];
+    for (final a in activities) {
+      if (a.title.isNotEmpty) texts.add(a.title);
+      if (a.name.isNotEmpty) texts.add(a.name);
+      if (a.category.isNotEmpty) texts.add(a.category);
+    }
+    translateFields(texts);
+  }
+
+  void _translateServices(List<Service> services) {
+    final texts = <String>[];
+    for (final s in services) {
+      if (s.name.isNotEmpty) texts.add(s.name);
+      final desc = s.description;
+      if (desc != null && desc.isNotEmpty) texts.add(desc);
+    }
+    translateFields(texts);
   }
 
   @override

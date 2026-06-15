@@ -1,4 +1,5 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
+import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
 import 'package:bourgo_arena_mobile/domain/entities/family_member.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/event_repository.dart';
@@ -6,7 +7,7 @@ import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 
-class EventDetailViewModel extends BaseViewModel {
+class EventDetailViewModel extends BaseViewModel with Translatable {
   final GetEventByIdUseCase _getEventByIdUseCase;
   final RegisterForEventUseCase _registerUseCase;
   final WithdrawFromEventUseCase _withdrawUseCase;
@@ -76,6 +77,7 @@ class EventDetailViewModel extends BaseViewModel {
         _isRegistered = event.isRegistered;
         _isLoading = false;
         _updateSelectedMemberStatus();
+        _translateEvent(event);
       },
       failure: (f) {
         _errorMessage = f.message;
@@ -233,5 +235,18 @@ class EventDetailViewModel extends BaseViewModel {
       },
       failure: (_) {},
     );
+  }
+
+  void _translateEvent(Event event) {
+    final texts = <String>[];
+    final name = event.name;
+    final description = event.description;
+    final sportType = event.sportType;
+    final format = event.format;
+    if (name != null && name.isNotEmpty) texts.add(name);
+    if (description != null && description.isNotEmpty) texts.add(description);
+    if (sportType != null && sportType.isNotEmpty) texts.add(sportType);
+    if (format != null && format.isNotEmpty) texts.add(format);
+    translateFields(texts);
   }
 }

@@ -147,7 +147,9 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           appBar: SubScreenAppBar(
-            title: (_viewModel.plan?.name ?? '').toUpperCase(),
+            title: (_viewModel.plan != null
+                    ? _viewModel.tr(_viewModel.plan!.name)
+                    : '').toUpperCase(),
           ),
           body: _viewModel.isLoading
               ? const Center(child: CircularProgressIndicator())
@@ -185,7 +187,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                             .animate(delay: 50.ms).fade(duration: 400.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
                       const SizedBox(height: 16),
                       Text(
-                            _viewModel.plan!.name.toUpperCase(),
+                            _viewModel.tr(_viewModel.plan!.name).toUpperCase(),
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontFamily: AppConstants.displayFontFamily,
                               fontWeight: FontWeight.w900,

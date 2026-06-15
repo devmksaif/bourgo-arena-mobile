@@ -70,8 +70,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              event.name?.toUpperCase() ??
-                  AppLocalizations.of(context)!.eventsDetailEventFallback,
+              event.name != null
+                  ? _viewModel.tr(event.name!).toUpperCase()
+                  : AppLocalizations.of(context)!.eventsDetailEventFallback,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: theme.colorScheme.onSurface,
@@ -126,7 +127,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       message:
           AppLocalizations.of(context)!.eventsDetailWithdrawPrompt(
             memberName,
-            event.name ?? AppLocalizations.of(context)!.eventsDetailThisEvent,
+            event.name != null
+                ? _viewModel.tr(event.name!)
+                : AppLocalizations.of(context)!.eventsDetailThisEvent,
           ),
       isDestructive: true,
     );
@@ -266,7 +269,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           child: Row(
             children: [
               if (event.format != null)
-                _chip(theme, event.format!, theme.colorScheme.primary),
+                _chip(theme, _viewModel.tr(event.format!), theme.colorScheme.primary),
               const SizedBox(width: 8),
               _chip(
                 theme,
@@ -311,7 +314,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          event.name?.toUpperCase() ?? AppLocalizations.of(context)!.eventsDetailEventFallback,
+          event.name != null
+              ? _viewModel.tr(event.name!).toUpperCase()
+              : AppLocalizations.of(context)!.eventsDetailEventFallback,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontFamily: AppConstants.displayFontFamily,
             fontWeight: FontWeight.w900,
@@ -328,7 +333,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         ],
         if (event.format != null) ...[
           const SizedBox(height: 10),
-          _infoRow(theme, Symbols.sports_esports, '${event.format!} ${AppLocalizations.of(context)!.eventsDetailFormat}'),
+          _infoRow(theme, Symbols.sports_esports, '${_viewModel.tr(event.format!)} ${AppLocalizations.of(context)!.eventsDetailFormat}'),
         ],
         if (event.requiresCheckIn) ...[
           const SizedBox(height: 10),
@@ -343,7 +348,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         ],
         if (event.description != null && event.description!.isNotEmpty)
           Text(
-            event.description!,
+            _viewModel.tr(event.description!),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               height: 1.5,

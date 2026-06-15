@@ -11,19 +11,25 @@ class ActivityCard extends StatelessWidget {
   final Activity activity;
   final VoidCallback? onTap;
   final bool isFullWidth;
+  final String Function(String)? translate;
 
   const ActivityCard({
     super.key,
     required this.activity,
     this.onTap,
     this.isFullWidth = false,
+    this.translate,
   });
+
+  String _tr(String text) =>
+      translate != null ? translate!(text) : text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = theme.extension<AppColors>()!;
 
+    final tr = translate;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -45,7 +51,7 @@ class ActivityCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _ImageSection(activity: activity),
-            _ContentSection(activity: activity),
+            _ContentSection(activity: activity, translate: tr),
           ],
         ),
       ),
@@ -105,8 +111,12 @@ class _ImageSection extends StatelessWidget {
 
 class _ContentSection extends StatelessWidget {
   final Activity activity;
+  final String Function(String)? translate;
 
-  const _ContentSection({required this.activity});
+  const _ContentSection({required this.activity, this.translate});
+
+  String _tr(String text) =>
+      translate != null ? translate!(text) : text;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +128,7 @@ class _ContentSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            activity.title.toUpperCase(),
+            _tr(activity.title).toUpperCase(),
             style: theme.textTheme.titleLarge?.copyWith(
               fontFamily: AppConstants.displayFontFamily,
               fontWeight: FontWeight.w900,
@@ -133,7 +143,7 @@ class _ContentSection extends StatelessWidget {
           if (activity.description.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              activity.description,
+              _tr(activity.description),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -151,7 +161,7 @@ class _ContentSection extends StatelessWidget {
                   .take(4)
                   .map(
                     (f) => _FeatureChip(
-                      label: f,
+                      label: _tr(f),
                       theme: theme,
                       appColors: appColors,
                     ),

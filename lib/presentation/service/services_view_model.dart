@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
 import 'package:bourgo_arena_mobile/domain/entities/service.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_case.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ enum ServicesLoadState { idle, loading, loaded, error, loadingMore }
 
 enum ServiceFilterType { all, plans, courses, events }
 
-class ServicesViewModel extends ChangeNotifier {
+class ServicesViewModel extends ChangeNotifier with Translatable {
   final GetServicesUseCase _getServicesUseCase;
 
   List<Service> _allServices = [];
@@ -83,6 +84,7 @@ class ServicesViewModel extends ChangeNotifier {
         _allServices = services;
         _hasMore = services.length >= 15;
         _state = ServicesLoadState.loaded;
+        _translateServices(services);
       },
       failure: (failure) {
         developer.log('ServicesViewModel: ${failure.message}');
@@ -106,6 +108,7 @@ class ServicesViewModel extends ChangeNotifier {
         _currentPage = nextPage;
         _hasMore = services.length >= 15;
         _state = ServicesLoadState.loaded;
+        _translateServices(services);
       },
       failure: (failure) {
         developer.log('ServicesViewModel loadMore: ${failure.message}');
@@ -113,5 +116,15 @@ class ServicesViewModel extends ChangeNotifier {
       },
     );
     notifyListeners();
+  }
+
+  void _translateServices(List<Service> services) {
+    final texts = <String>[];
+    for (final s in services) {
+      if (s.name.isNotEmpty) texts.add(s.name);
+      final desc = s.description;
+      if (desc != null && desc.isNotEmpty) texts.add(desc);
+    }
+    translateFields(texts);
   }
 }

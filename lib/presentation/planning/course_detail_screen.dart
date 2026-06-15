@@ -45,6 +45,17 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     );
     _viewModel.loadFamilyStatus();
     _viewModel.loadSessions(widget.courseId);
+    _translateCourseFields();
+  }
+
+  void _translateCourseFields() {
+    final course = widget.course;
+    if (course == null) return;
+    final texts = <String>[course.name];
+    if (course.description != null && course.description!.isNotEmpty) {
+      texts.add(course.description!);
+    }
+    _viewModel.translateFields(texts);
   }
 
   @override
@@ -125,7 +136,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     AppToast.show(
       context,
       AppLocalizations.of(context)!.courseDetailBookedSession(
-        session.title,
+        _viewModel.tr(session.title),
         dateStr,
         session.startTime,
       ),
@@ -228,7 +239,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                session.title.toUpperCase(),
+                _viewModel.tr(session.title).toUpperCase(),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w900,
                   color: theme.colorScheme.primary,
@@ -303,8 +314,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               color: theme.colorScheme.onSurface,
             ),
             title: Text(
-              _course?.name.toUpperCase() ??
-                  AppLocalizations.of(context)!.courseDefaultTitle,
+              _course != null
+                  ? _viewModel.tr(_course!.name).toUpperCase()
+                  : AppLocalizations.of(context)!.courseDefaultTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontFamily: AppConstants.displayFontFamily,
                 fontWeight: FontWeight.w900,
@@ -337,7 +349,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                           children: [
                             if (_course != null) ...[
                               Text(
-                                _course!.name.toUpperCase(),
+                                _viewModel.tr(_course!.name).toUpperCase(),
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   fontFamily: AppConstants.displayFontFamily,
                                   fontWeight: FontWeight.w900,
@@ -372,7 +384,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                               if (_course!.description != null && _course!.description!.isNotEmpty) ...[
                                 const SizedBox(height: 16),
                                 Text(
-                                  _course!.description!,
+                                  _viewModel.tr(_course!.description!),
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                     height: 1.5,

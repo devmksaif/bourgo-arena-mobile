@@ -12,6 +12,7 @@ import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/notification/get_unread_notification_count_use_case.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:bourgo_arena_mobile/presentation/home/home_screen.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
@@ -32,6 +33,9 @@ class MockGetServices extends Mock implements GetServicesUseCase {}
 
 class MockGetEvents extends Mock implements GetEventsUseCase {}
 
+class MockGetUnreadNotificationCount extends Mock
+    implements GetUnreadNotificationCountUseCase {}
+
 class MockAuthStateNotifier extends Mock implements AuthStateNotifier {}
 
 void main() {
@@ -39,6 +43,7 @@ void main() {
   late MockGetCourses mockCourses;
   late MockGetServices mockServices;
   late MockGetEvents mockEvents;
+  late MockGetUnreadNotificationCount mockUnreadNotificationCount;
   late MockAuthStateNotifier mockAuthStateNotifier;
 
   setUp(() async {
@@ -46,6 +51,7 @@ void main() {
     mockCourses = MockGetCourses();
     mockServices = MockGetServices();
     mockEvents = MockGetEvents();
+    mockUnreadNotificationCount = MockGetUnreadNotificationCount();
     mockAuthStateNotifier = MockAuthStateNotifier();
 
     await locator.reset();
@@ -54,8 +60,14 @@ void main() {
     locator.registerFactory<GetCoursesUseCase>(() => mockCourses);
     locator.registerFactory<GetServicesUseCase>(() => mockServices);
     locator.registerFactory<GetEventsUseCase>(() => mockEvents);
+    locator.registerFactory<GetUnreadNotificationCountUseCase>(
+      () => mockUnreadNotificationCount,
+    );
 
     when(() => mockAuthStateNotifier.isAuthenticated).thenReturn(true);
+    when(() => mockUnreadNotificationCount()).thenAnswer(
+      (_) async => const Success(0),
+    );
     locator.registerSingleton<AuthStateNotifier>(mockAuthStateNotifier);
   });
 

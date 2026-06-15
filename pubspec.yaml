@@ -64,6 +64,8 @@ dependencies:
   webview_flutter_web: ^0.2.3+4
   dio_cache_interceptor: ^3.5.1
   dio_cache_interceptor_hive_store: ^4.0.0
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
   connectivity_plus: ^7.1.1
   cross_file: ^0.3.5+2
 

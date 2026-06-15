@@ -246,7 +246,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              service.name.toUpperCase(),
+              _viewModel.tr(service.name).toUpperCase(),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontFamily: AppConstants.displayFontFamily,
                 fontWeight: FontWeight.w900,
@@ -268,7 +268,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ),
             if (service.description != null && service.description!.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(service.description!, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.6)),
+              Text(_viewModel.tr(service.description!), style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.6)),
             ],
             const SizedBox(height: 12),
             Wrap(

@@ -4609,78 +4609,444 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayer'**
   String get offlineRetryButton;
+
+  /// No description provided for @homeGoodMorning.
+  ///
+  /// In fr, this message translates to:
+  /// **'BONJOUR'**
   String get homeGoodMorning;
+
+  /// No description provided for @homeGoodAfternoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'BON APRÈS-MIDI'**
   String get homeGoodAfternoon;
+
+  /// No description provided for @homeGoodEvening.
+  ///
+  /// In fr, this message translates to:
+  /// **'BONSOIR'**
   String get homeGoodEvening;
+
+  /// No description provided for @homeHeroTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrez Votre\nProchain Défi'**
   String get homeHeroTagline;
+
+  /// No description provided for @homeEventFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'ÉVÉNEMENT'**
   String get homeEventFallback;
+
+  /// No description provided for @commonCurrency.
+  ///
+  /// In fr, this message translates to:
+  /// **'TND'**
   String get commonCurrency;
+
+  /// No description provided for @commonUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inconnu'**
   String get commonUnknown;
+
+  /// No description provided for @commonUnknownPlan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan Inconnu'**
   String get commonUnknownPlan;
+
+  /// No description provided for @commonDaysRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} jours restants'**
   String commonDaysRemaining(Object days);
+
+  /// No description provided for @commonServiceFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'SERVICE'**
   String get commonServiceFallback;
+
+  /// No description provided for @commonGenericError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue'**
   String get commonGenericError;
+
+  /// No description provided for @commonSectionDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'DESCRIPTION'**
   String get commonSectionDescription;
+
+  /// No description provided for @commonTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'TOTAL'**
   String get commonTotal;
+
+  /// No description provided for @commonBookNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉSERVER'**
   String get commonBookNow;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'CONFIRMER'**
   String get commonConfirm;
+
+  /// No description provided for @browseSearchCoursesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher des cours...'**
   String get browseSearchCoursesHint;
+
+  /// No description provided for @browseSearchActivitiesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher des activités...'**
   String get browseSearchActivitiesHint;
+
+  /// No description provided for @browseSearchEventsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher des événements...'**
   String get browseSearchEventsHint;
+
+  /// No description provided for @editProfileUploadingLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'TÉLÉCHARGEMENT'**
   String get editProfileUploadingLabel;
+
+  /// No description provided for @planDetailNotAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan non disponible'**
   String get planDetailNotAvailable;
+
+  /// No description provided for @planDetailDurationDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} JOURS'**
   String planDetailDurationDays(Object days);
+
+  /// No description provided for @planDetailServiceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Service : {name}'**
   String planDetailServiceLabel(Object name);
-  String planDetailPriceButton(Object action, Object price, Object currency);
+
+  /// No description provided for @planDetailPriceButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'{action}  —  {price} {currency}'**
+  String planDetailPriceButton(Object action, Object currency, Object price);
+
+  /// No description provided for @planDetailSubscriptionPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'{price}/mois'**
   String planDetailSubscriptionPeriod(Object price);
+
+  /// No description provided for @eventsDetailUnknownStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'inconnu'**
   String get eventsDetailUnknownStatus;
+
+  /// No description provided for @eventsDetailRegisterTitleFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription pour {name}'**
   String eventsDetailRegisterTitleFor(Object name);
-  String eventsDetailWithdrawPrompt(Object name, Object event);
+
+  /// No description provided for @eventsDetailWithdrawPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de {event} ?'**
+  String eventsDetailWithdrawPrompt(Object event, Object name);
+
+  /// No description provided for @eventsDetailParticipantsFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} / {max} Participants'**
   String eventsDetailParticipantsFormat(Object count, Object max);
-  String eventsDetailDateRange(Object start, Object end);
+
+  /// No description provided for @eventsDetailDateRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{start} – {end}'**
+  String eventsDetailDateRange(Object end, Object start);
+
+  /// No description provided for @eventsDetailParticipantLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Participant : {name}'**
   String eventsDetailParticipantLabel(Object name);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
   String get filterAll;
+
+  /// No description provided for @filterAllServices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les services'**
   String get filterAllServices;
+
+  /// No description provided for @filterSports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sports'**
   String get filterSports;
+
+  /// No description provided for @filterWellbeing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien-être'**
   String get filterWellbeing;
+
+  /// No description provided for @filterFootball.
+  ///
+  /// In fr, this message translates to:
+  /// **'Football'**
   String get filterFootball;
+
+  /// No description provided for @filterPadel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Padel'**
   String get filterPadel;
+
+  /// No description provided for @filterTennis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tennis'**
   String get filterTennis;
+
+  /// No description provided for @subscriptionStatusActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'ACTIF'**
   String get subscriptionStatusActive;
+
+  /// No description provided for @subscriptionStatusExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'EXPIRÉ'**
   String get subscriptionStatusExpired;
+
+  /// No description provided for @subscriptionStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANNULÉ'**
   String get subscriptionStatusCancelled;
+
+  /// No description provided for @subscriptionStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN ATTENTE'**
   String get subscriptionStatusPending;
+
+  /// No description provided for @reservationStatusConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'CONFIRMÉ'**
   String get reservationStatusConfirmed;
+
+  /// No description provided for @reservationStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN ATTENTE'**
   String get reservationStatusPending;
+
+  /// No description provided for @reservationStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'ANNULÉ'**
   String get reservationStatusCancelled;
+
+  /// No description provided for @eventStatusApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'APPROUVÉ'**
   String get eventStatusApproved;
+
+  /// No description provided for @eventStatusRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'INSCRIT'**
   String get eventStatusRegistered;
+
+  /// No description provided for @eventStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN ATTENTE'**
   String get eventStatusPending;
+
+  /// No description provided for @eventStatusWaitlisted.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN LISTE D\'ATTENTE'**
   String get eventStatusWaitlisted;
+
+  /// No description provided for @eventStatusWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'RETIRÉ'**
   String get eventStatusWithdrawn;
+
+  /// No description provided for @eventStatusUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À VENIR'**
   String get eventStatusUpcoming;
+
+  /// No description provided for @eventStatusInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN COURS'**
   String get eventStatusInProgress;
+
+  /// No description provided for @eventStatusCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'TERMINÉ'**
   String get eventStatusCompleted;
+
+  /// No description provided for @bookingPayDepositText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acompte de {percent}%'**
   String bookingPayDepositText(Object percent);
-  String paymentDepositButton(Object action, Object percent, Object price, Object currency);
-  String sessionTimeRange(Object start, Object end);
+
+  /// No description provided for @paymentDepositButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'{action} Acompte {percent}% — {price} {currency}'**
+  String paymentDepositButton(
+    Object action,
+    Object currency,
+    Object percent,
+    Object price,
+  );
+
+  /// No description provided for @sessionTimeRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{start} - {end}'**
+  String sessionTimeRange(Object end, Object start);
+
+  /// No description provided for @activityCapacity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité : {capacity}'**
   String activityCapacity(Object capacity);
+
+  /// No description provided for @serviceDetailStatPlans.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} plans'**
   String serviceDetailStatPlans(Object count);
+
+  /// No description provided for @serviceDetailStatCourses.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} cours'**
   String serviceDetailStatCourses(Object count);
+
+  /// No description provided for @serviceDetailStatEvents.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} événements'**
   String serviceDetailStatEvents(Object count);
+
+  /// No description provided for @serviceDetailStatActivities.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} activités'**
   String serviceDetailStatActivities(Object count);
+
+  /// No description provided for @paymentGatewayFidelity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fidelity'**
   String get paymentGatewayFidelity;
+
+  /// No description provided for @paymentGatewayKonnect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Konnect'**
   String get paymentGatewayKonnect;
+
+  /// No description provided for @paymentGatewayFlouci.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flouci'**
   String get paymentGatewayFlouci;
+
+  /// No description provided for @paymentGatewayManual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manuel'**
   String get paymentGatewayManual;
+
+  /// No description provided for @paymentTypeSubscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement'**
   String get paymentTypeSubscription;
+
+  /// No description provided for @paymentTypeReservationDeposit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acompte de réservation'**
   String get paymentTypeReservationDeposit;
+
+  /// No description provided for @paymentTypeReservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation'**
   String get paymentTypeReservation;
+
+  /// No description provided for @subscriptionFromDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis {date}'**
   String subscriptionFromDate(Object date);
+
+  /// No description provided for @childStatusUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À VENIR'**
   String get childStatusUpcoming;
+
+  /// No description provided for @childStatusCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'TERMINÉ'**
   String get childStatusCompleted;
+
+  /// No description provided for @authOtpInvalidFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format invalide. Veuillez saisir un code à 6 chiffres.'**
   String get authOtpInvalidFormat;
-  String get authFieldsRequired;}
+
+  /// No description provided for @authFieldsRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez compléter tous les champs'**
+  String get authFieldsRequired;
+}
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

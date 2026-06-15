@@ -10,8 +10,17 @@ import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 class CourseCard extends StatelessWidget {
   final Course course;
   final VoidCallback? onTap;
+  final String Function(String)? translate;
 
-  const CourseCard({super.key, required this.course, this.onTap});
+  const CourseCard({
+    super.key,
+    required this.course,
+    this.onTap,
+    this.translate,
+  });
+
+  String _tr(String text) =>
+      translate != null ? translate!(text) : text;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +45,10 @@ class CourseCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [_buildImageSection(theme), _buildContentSection(theme)],
+          children: [
+            _buildImageSection(theme),
+            _buildContentSection(theme),
+          ],
         ),
       ),
     );
@@ -97,7 +109,7 @@ class CourseCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            course.name.toUpperCase(),
+            _tr(course.name).toUpperCase(),
             style: theme.textTheme.titleLarge?.copyWith(
               fontFamily: AppConstants.displayFontFamily,
               fontWeight: FontWeight.w900,
@@ -112,7 +124,7 @@ class CourseCard extends StatelessWidget {
           if (course.description != null && course.description!.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              course.description!,
+              _tr(course.description!),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,

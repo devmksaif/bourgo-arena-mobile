@@ -58,6 +58,11 @@ class AppConfig {
     'FIREBASE_PROJECT_ID',
   );
 
+  /// DeepL Translation API key.
+  static const String deepLApiKey = String.fromEnvironment(
+    'DEEPL_API_KEY',
+  );
+
   static bool? _isTest;
 
   /// Returns true if the application is running in a local environment.

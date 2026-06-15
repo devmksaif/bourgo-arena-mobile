@@ -11,11 +11,13 @@ import 'package:material_symbols_icons/symbols.dart';
 class RotatingServiceHero extends StatefulWidget {
   final List<Service> services;
   final void Function(Service service) onServiceTap;
+  final String Function(String)? translate;
 
   const RotatingServiceHero({
     super.key,
     required this.services,
     required this.onServiceTap,
+    this.translate,
   });
 
   @override
@@ -148,7 +150,7 @@ class _RotatingServiceHeroState extends State<RotatingServiceHero> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      service.name.toUpperCase(),
+                      (widget.translate?.call(service.name) ?? service.name).toUpperCase(),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontFamily: AppConstants.displayFontFamily,
                         fontWeight: FontWeight.w900,

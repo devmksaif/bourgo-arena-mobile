@@ -1,9 +1,10 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
+import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/course_repository.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
 
-class CourseDetailViewModel extends BaseViewModel {
+class CourseDetailViewModel extends BaseViewModel with Translatable {
   final CourseRepository _courseRepository;
   final UserRepository _userRepository;
 
@@ -50,6 +51,7 @@ class CourseDetailViewModel extends BaseViewModel {
       success: (sessions) {
         _sessions = sessions;
         _isLoading = false;
+        _translateSessions(sessions);
       },
       failure: (failure) {
         _accessDenied = true;
@@ -67,5 +69,13 @@ class CourseDetailViewModel extends BaseViewModel {
   void setSelectedChildId(String? id) {
     _selectedChildId = id;
     notifyListeners();
+  }
+
+  void _translateSessions(List<CourseSession> sessions) {
+    final texts = <String>[];
+    for (final s in sessions) {
+      if (s.title.isNotEmpty) texts.add(s.title);
+    }
+    translateFields(texts);
   }
 }

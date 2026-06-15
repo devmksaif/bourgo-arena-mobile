@@ -131,6 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onRetry: () => _viewModel.loadHomeData(),
                     onServiceTap: (service) =>
                         context.push('/services/${service.id}', extra: service),
+                    translate: _viewModel.tr,
                   ),
                 ),
                 if (_viewModel.servicesLoading)
@@ -141,6 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       services: _viewModel.services,
                       onServiceTap: (service) =>
                           context.push('/services/${service.id}', extra: service),
+                      translate: _viewModel.tr,
                     ),
                   ),
                 const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -162,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         '/events/${_viewModel.events[index].id}',
                         extra: _viewModel.events[index],
                       ),
+                      translate: _viewModel.tr,
                     ),
                   ),
                 ),
@@ -183,6 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         '/courses/${_viewModel.courses[index].id}',
                         extra: _viewModel.courses[index],
                       ),
+                      translate: _viewModel.tr,
                     ),
                   ),
                 ),
@@ -204,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         '/activities/${_viewModel.activities[index].id}',
                         extra: _viewModel.activities[index],
                       ),
+                      translate: _viewModel.tr,
                     ),
                   ),
                 ),

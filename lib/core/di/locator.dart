@@ -6,6 +6,8 @@ import "package:bourgo_arena_mobile/domain/usecases/settings/is_theme_selected_u
 import "package:bourgo_arena_mobile/domain/usecases/course/enroll_in_course_use_case.dart";
 import 'package:bourgo_arena_mobile/core/config/app_config.dart';
 import 'package:bourgo_arena_mobile/core/services/device_identity_service.dart';
+import 'package:bourgo_arena_mobile/core/translation/translation_cache.dart';
+import 'package:bourgo_arena_mobile/core/translation/translation_service.dart';
 import 'package:bourgo_arena_mobile/core/utils/device_identity_provider.dart';
 import 'package:bourgo_arena_mobile/core/utils/device_identity_storage.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
@@ -147,6 +149,16 @@ Future<void> initLocator() async {
     final cacheDir = await getApplicationDocumentsDirectory();
     cacheStore = HiveCacheStore(cacheDir.path, hiveBoxName: 'bourgo_api_cache');
   }
+
+  // Translation cache & service
+  final translationCache = TranslationCache();
+  await translationCache.init();
+  locator.registerSingleton<TranslationCache>(translationCache);
+
+  locator.registerLazySingleton<TranslationService>(() => TranslationService(
+    cache: locator<TranslationCache>(),
+    apiKey: AppConfig.deepLApiKey,
+  ));
 
   final cacheOptions = CacheOptions(
     store: cacheStore,
