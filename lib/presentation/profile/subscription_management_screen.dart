@@ -377,13 +377,13 @@ class _PlanCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [_buildImageSection(), _buildContentSection(l10n)],
+          children: [_buildImageSection(l10n), _buildContentSection(l10n)],
         ),
       ),
     );
   }
 
-  Widget _buildImageSection() {
+  Widget _buildImageSection(AppLocalizations l10n) {
     final hasImage =
         plan.service?.imageUrl != null && plan.service!.imageUrl!.isNotEmpty;
 
@@ -538,7 +538,7 @@ class _PlanCard extends StatelessWidget {
                 ),
               const Spacer(),
               Text(
-                'VIEW DETAILS',
+                l10n.viewDetailsLabel,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w900,
