@@ -388,6 +388,7 @@ GoRouter createRouter(
           'gender': user?.gender,
           'birthDate': user?.birthDate,
           'isParentAccount': user?.isParentAccount ?? false,
+          'familyMembers': user?.children ?? const [],
         };
         return AccountSetupScreen(registrationData: registrationData);
       },

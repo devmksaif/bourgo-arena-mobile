@@ -70,6 +70,12 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
         _data['isParentAccount'] = user.isParentAccount;
         _data['familyMembers'] = user.children;
       }
+    } else if (_data['familyMembers'] == null) {
+      // Fallback for partial data that is missing familyMembers
+      final user = locator<AuthStateNotifier>().currentUser;
+      if (user != null && user.children.isNotEmpty) {
+        _data['familyMembers'] = user.children;
+      }
     }
 
     _firstNameController = TextEditingController(
