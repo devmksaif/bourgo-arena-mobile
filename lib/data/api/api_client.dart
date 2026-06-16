@@ -138,6 +138,42 @@ class ApiClient {
   /// Returns true if a token is currently set.
   bool get hasToken => _token != null;
 
+  /// Clears all cached API responses from the cache store.
+  ///
+  /// Should be called on auth events (logout, account deletion) to prevent
+  /// stale data from a previous session leaking into the next.
+  Future<void> clearCache() async {
+    final store = cacheOptions?.store;
+    if (store == null) return;
+    try {
+      await store.clean();
+      developer.log('API cache cleared successfully.', name: 'ApiClient');
+    } catch (e) {
+      developer.log('Failed to clear API cache: $e', name: 'ApiClient');
+    }
+  }
+
+  /// Deletes all cached responses whose URL contains the given [pathPrefix].
+  ///
+  /// Used after mutations (POST/PUT/DELETE) to bust affected GET caches
+  /// without clearing the entire store.
+  Future<void> invalidateCacheForPath(String pathPrefix) async {
+    final store = cacheOptions?.store;
+    if (store == null) return;
+    try {
+      await store.deleteFromPath(RegExp(pathPrefix));
+      developer.log(
+        'Cache invalidated for path prefix: $pathPrefix',
+        name: 'ApiClient',
+      );
+    } catch (e) {
+      developer.log(
+        'Failed to invalidate cache for $pathPrefix: $e',
+        name: 'ApiClient',
+      );
+    }
+  }
+
   void _attachDeviceIdHeader(RequestOptions options) {
     if (_cachedDeviceId != null) {
       options.headers['X-Device-ID'] = _cachedDeviceId;
@@ -153,6 +189,11 @@ class ApiClient {
   }
 
   /// Sends a GET request to the specified [path].
+  ///
+  /// If [cachePolicy] or [maxStale] is provided, the request-level cache
+  /// options override the interceptor-level defaults. Pass
+  /// [CachePolicy.refresh] to force a network fetch, or [CachePolicy.noCache]
+  /// to bypass caching entirely for this request.
   Future<dynamic> get(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -161,19 +202,30 @@ class ApiClient {
     bool includeAuth = true,
     bool useSanctumOnly = false,
     String? authToken,
+    CachePolicy? cachePolicy,
+    Duration? maxStale,
   }) async {
     try {
       final normalizedPath = path.startsWith('/') ? path : '/$path';
+
+      final extra = <String, dynamic>{
+        'includeAuth': includeAuth,
+        'useSanctumOnly': useSanctumOnly,
+        'authToken': authToken,
+      };
+
+      if ((cachePolicy != null || maxStale != null) && cacheOptions != null) {
+        final overrides = cacheOptions!.copyWith(
+          policy: cachePolicy,
+          maxStale: maxStale != null ? Nullable(maxStale) : null,
+        );
+        extra.addAll(overrides.toExtra());
+      }
+
       final response = await _dio.get(
         normalizedPath,
         queryParameters: queryParameters,
-        options: Options(
-          extra: {
-            'includeAuth': includeAuth,
-            'useSanctumOnly': useSanctumOnly,
-            'authToken': authToken,
-          },
-        ),
+        options: Options(extra: extra),
       );
       return _handleResponse(response, fullResponse: fullResponse);
     } on DioException catch (e) {
@@ -283,22 +335,27 @@ class ApiClient {
       final normalizedPath = path.startsWith('/') ? path : '/$path';
 
       MultipartFile file;
-      if (fileBytes != null) {
-        file = MultipartFile.fromBytes(
-          fileBytes,
-          filename: 'upload.jpg',
-          contentType: DioMediaType('image', 'jpeg'),
-        );
-      } else if (kIsWeb) {
-        // On web, the filePath is usually a blob URL from image_picker
-        final bytes = await XFile(filePath).readAsBytes();
-        file = MultipartFile.fromBytes(
-          bytes,
-          filename: 'upload.jpg',
-          contentType: DioMediaType('image', 'jpeg'),
-        );
-      } else {
-        file = await MultipartFile.fromFile(filePath);
+      try {
+        if (fileBytes != null) {
+          file = MultipartFile.fromBytes(
+            fileBytes,
+            filename: 'upload.jpg',
+            contentType: DioMediaType('image', 'jpeg'),
+          );
+        } else if (kIsWeb) {
+          // On web, the filePath is usually a blob URL from image_picker
+          final bytes = await XFile(filePath).readAsBytes();
+          file = MultipartFile.fromBytes(
+            bytes,
+            filename: 'upload.jpg',
+            contentType: DioMediaType('image', 'jpeg'),
+          );
+        } else {
+          file = await MultipartFile.fromFile(filePath);
+        }
+      } catch (e) {
+        developer.log('Failed to read file for upload: $e', name: 'ApiClient');
+        rethrow;
       }
 
       final formData = FormData.fromMap({fileFieldName: file, ...?extraFields});

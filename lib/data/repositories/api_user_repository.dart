@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
@@ -7,6 +8,7 @@ import 'package:bourgo_arena_mobile/domain/core/app_error_code.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/user.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [UserRepository].
 class ApiUserRepository implements UserRepository {
@@ -25,7 +27,12 @@ class ApiUserRepository implements UserRepository {
     }
     return executeApiCall(() async {
       final response =
-          await _apiClient.get('/member/profile', fullResponse: true)
+          await _apiClient.get(
+                '/member/profile',
+                fullResponse: true,
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 1),
+              )
               as Map<String, dynamic>;
       final data = response['data'] as Map<String, dynamic>? ?? response;
       final userModel = UserProfileModel.fromJson(data);
@@ -47,6 +54,7 @@ class ApiUserRepository implements UserRepository {
       final response =
           await _apiClient.put('/member/profile', model.toJson())
               as Map<String, dynamic>;
+      unawaited(_apiClient.invalidateCacheForPath('/member/profile'));
       final updatedModel = UserProfileModel.fromJson(response);
       return Result.success(UserMapper.toEntity(updatedModel));
     });
@@ -65,6 +73,7 @@ class ApiUserRepository implements UserRepository {
     }
     return executeApiCall(() async {
       await _apiClient.put('/member/profile', {'preferences': preferences});
+      unawaited(_apiClient.invalidateCacheForPath('/member/profile'));
       return Result.success(null);
     });
   }

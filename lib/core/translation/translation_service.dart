@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'package:bourgo_arena_mobile/core/translation/translation_cache.dart';
 import 'package:dio/dio.dart';
 
@@ -39,7 +40,8 @@ class TranslationService {
       final result = results[0];
       await _cache.put(targetLocale, text, result);
       return result;
-    } catch (_) {
+    } catch (e) {
+      developer.log('Translation failed: $e', name: 'TranslationService');
       return text;
     }
   }
@@ -89,7 +91,8 @@ class TranslationService {
         }
         batchOffset += batch.length;
       }
-    } catch (_) {
+    } catch (e) {
+      developer.log('Batch translation failed: $e', name: 'TranslationService');
       for (final idx in uncachedIndices) {
         if (result[idx].isEmpty) {
           result[idx] = texts[idx];

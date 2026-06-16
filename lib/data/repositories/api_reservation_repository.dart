@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
@@ -10,6 +11,7 @@ import 'package:bourgo_arena_mobile/domain/entities/reservation.dart';
 import 'package:bourgo_arena_mobile/domain/entities/reservation_with_payment.dart';
 import 'package:bourgo_arena_mobile/domain/entities/time_slot.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/reservation_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [ReservationRepository].
 class ApiReservationRepository implements ReservationRepository {
@@ -27,11 +29,15 @@ class ApiReservationRepository implements ReservationRepository {
         '/reservations/ongoing',
         fullResponse: true,
         queryParameters: {'page': '1', 'per_page': '50'},
+        cachePolicy: CachePolicy.refresh,
+        maxStale: const Duration(minutes: 1),
       );
       final historyFuture = _apiClient.get(
         '/reservations/history',
         fullResponse: true,
         queryParameters: {'page': '1', 'per_page': '50'},
+        cachePolicy: CachePolicy.refresh,
+        maxStale: const Duration(minutes: 1),
       );
 
       final results = await Future.wait([ongoingFuture, historyFuture]);
@@ -74,6 +80,8 @@ class ApiReservationRepository implements ReservationRepository {
                   'page': page.toString(),
                   'per_page': perPage.toString(),
                 },
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 1),
               )
               as Map<String, dynamic>;
       final data = response['data'] as List<dynamic>? ?? [];
@@ -105,6 +113,8 @@ class ApiReservationRepository implements ReservationRepository {
                   'page': page.toString(),
                   'per_page': perPage.toString(),
                 },
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 1),
               )
               as Map<String, dynamic>;
       final data = response['data'] as List<dynamic>? ?? [];
@@ -144,6 +154,7 @@ class ApiReservationRepository implements ReservationRepository {
               as Map<String, dynamic>;
       final data = response['data'] as Map<String, dynamic>? ?? response;
       final payment = response['payment'] as Map<String, dynamic>?;
+      unawaited(_apiClient.invalidateCacheForPath('/reservations'));
       return Result.success(
         ReservationWithPayment(
           reservation: ReservationMapper.toEntity(
@@ -159,6 +170,7 @@ class ApiReservationRepository implements ReservationRepository {
   Future<Result<void, Failure>> cancelReservation(String id) {
     return executeApiCall(() async {
       await _apiClient.delete('/reservations/$id');
+      unawaited(_apiClient.invalidateCacheForPath('/reservations'));
       return Result.success(null);
     });
   }
@@ -190,6 +202,8 @@ class ApiReservationRepository implements ReservationRepository {
     return executeApiCall(() async {
       final response = await _apiClient.get(
         '/reservations/$reservationId/payment/verify?payment_id=$paymentId',
+        cachePolicy: CachePolicy.refresh,
+        maxStale: const Duration(minutes: 1),
       );
       final status =
           (response as Map<String, dynamic>)['status'] as String? ?? 'unknown';
@@ -210,6 +224,7 @@ class ApiReservationRepository implements ReservationRepository {
                   'activity_session_id': activitySessionId,
                   'date': date,
                 },
+                cachePolicy: CachePolicy.refresh,
               )
               as Map<String, dynamic>;
       final data = response['data'] as Map<String, dynamic>? ?? {};
@@ -225,6 +240,8 @@ class ApiReservationRepository implements ReservationRepository {
           await _apiClient.get(
                 '/reservations/slots',
                 queryParameters: {'date': date},
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 1),
               )
               as List<dynamic>;
       final slots = response

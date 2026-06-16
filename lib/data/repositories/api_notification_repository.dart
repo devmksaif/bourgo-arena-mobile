@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
@@ -7,6 +8,7 @@ import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/core/paginated_result.dart';
 import 'package:bourgo_arena_mobile/domain/entities/notification.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/notification_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [NotificationRepository].
 class ApiNotificationRepository implements NotificationRepository {
@@ -74,6 +76,7 @@ class ApiNotificationRepository implements NotificationRepository {
         null,
         skipAuthError: true,
       );
+      unawaited(_apiClient.invalidateCacheForPath('/notifications/unread-count'));
       return const Success(null);
     });
   }
@@ -89,6 +92,8 @@ class ApiNotificationRepository implements NotificationRepository {
                 '/notifications/unread-count',
                 fullResponse: true,
                 skipAuthError: true,
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(seconds: 30),
               )
               as Map<String, dynamic>;
       final data = response['data'] as Map<String, dynamic>?;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/services/connectivity_service.dart';
@@ -17,8 +18,25 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
+  runZonedGuarded(() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Hive.initFlutter();
+
+  FlutterError.onError = (details) {
+    developer.log(
+      'Flutter error: ${details.exception}\n${details.stack}',
+      name: 'flutter',
+      level: 1200,
+    );
+    FlutterError.dumpErrorToConsole(details);
+  };
+
+  try {
+    await Hive.initFlutter();
+  } catch (e) {
+    developer.log('Hive.initFlutter() failed: $e', name: 'startup');
+    // Non-fatal: Hive is only used for API cache store. If init fails,
+    // the DI layer will degrade to MemCacheStore.
+  }
 
   try {
     await Firebase.initializeApp(
@@ -29,7 +47,17 @@ Future<void> main() async {
   }
 
   // Initialize Dependencies
-  await initLocator();
+  try {
+    await initLocator();
+  } catch (e, stack) {
+    developer.log(
+      'FATAL: initLocator() failed: $e\n$stack',
+      name: 'startup',
+      level: 1200,
+    );
+    runApp(const _ErrorApp());
+    return;
+  }
 
   // Initialize connectivity detection before rendering any screen
   await locator<ConnectivityService>().initialize();
@@ -42,6 +70,13 @@ Future<void> main() async {
       authStateNotifier: locator<AuthStateNotifier>(),
     ),
   );
+  }, (error, stack) {
+    developer.log(
+      'Unhandled zone error: $error\n$stack',
+      name: 'runZonedGuarded',
+      level: 1200,
+    );
+  });
 }
 
 /// The root widget of the Bourgo Arena application.
@@ -89,6 +124,34 @@ class _BourgoArenaAppState extends State<BourgoArenaApp> {
           },
         );
       },
+    );
+  }
+}
+
+/// Minimal error widget shown when the app fails to initialize.
+class _ErrorApp extends StatelessWidget {
+  const _ErrorApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Text(
+                  'Unable to start the application.\nPlease try restarting.',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

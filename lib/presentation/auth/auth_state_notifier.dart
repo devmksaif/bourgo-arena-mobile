@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/domain/entities/auth_session.dart';
 import 'package:bourgo_arena_mobile/domain/entities/auth_state.dart';
 import 'package:bourgo_arena_mobile/domain/entities/user.dart';
@@ -15,6 +16,7 @@ class AuthStateNotifier extends ChangeNotifier {
   final AuthRepository _authRepository;
   final SessionRepository _sessionRepository;
   final DeviceTokenRegistrar _deviceTokenRegistrar;
+  final ApiClient _apiClient;
 
   AuthSession _session = AuthSession.unauthenticated();
   StreamSubscription<AuthSession>? _authSubscription;
@@ -25,6 +27,7 @@ class AuthStateNotifier extends ChangeNotifier {
     this._authRepository,
     this._sessionRepository,
     this._deviceTokenRegistrar,
+    this._apiClient,
   ) {
     _init();
   }
@@ -63,6 +66,7 @@ class AuthStateNotifier extends ChangeNotifier {
     if (_session.state == AuthState.unauthenticated ||
         _session.state == AuthState.guest) {
       _registrationDraft = null;
+      unawaited(_apiClient.clearCache());
     }
 
     if (_session.user?.preferences != null) {
@@ -275,6 +279,7 @@ class AuthStateNotifier extends ChangeNotifier {
     _registrationDraft = null;
     _session = AuthSession.guest();
     await _sessionRepository.saveAuthState(AuthState.guest.name);
+    await _apiClient.clearCache();
     notifyListeners();
   }
 

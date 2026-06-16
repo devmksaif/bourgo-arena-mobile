@@ -9,6 +9,7 @@ import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/domain/entities/time_slot.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/activity_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [ActivityRepository].
 class ApiActivityRepository implements ActivityRepository {
@@ -54,6 +55,8 @@ class ApiActivityRepository implements ActivityRepository {
           await _apiClient.get(
                 '/activities/$activityId/slots',
                 fullResponse: true,
+                cachePolicy: CachePolicy.request,
+                maxStale: const Duration(minutes: 5),
               )
               as Map<String, dynamic>;
       final data = response['data'] as List<dynamic>? ?? [];

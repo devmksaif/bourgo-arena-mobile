@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';
 
 enum ConnectivityStatus { online, offline, checking }
@@ -40,7 +41,11 @@ class ConnectivityService {
 
   Future<bool> _ping() async {
     try {
-      await _apiClient.get('/ping', fullResponse: true);
+      await _apiClient.get(
+        '/ping',
+        fullResponse: true,
+        cachePolicy: CachePolicy.noCache,
+      );
       return true;
     } catch (_) {
       return false;

@@ -21,6 +21,7 @@ import 'package:bourgo_arena_mobile/domain/entities/verification_status.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/auth_repository.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/device_registration_repository.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/session_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [AuthRepository].
 class ApiAuthRepository implements AuthRepository {
@@ -186,7 +187,12 @@ class ApiAuthRepository implements AuthRepository {
 
     try {
       final userResponse =
-          await _apiClient.get('/member/profile', skipAuthError: true)
+          await _apiClient.get(
+                '/member/profile',
+                skipAuthError: true,
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 1),
+              )
               as Map<String, dynamic>;
       final userModel = UserProfileModel.fromJson(userResponse);
       final profileUser = UserMapper.toEntity(userModel);
@@ -246,7 +252,12 @@ class ApiAuthRepository implements AuthRepository {
 
   Future<User?> _fetchUserProfileEntity() async {
     final userResponse =
-        await _apiClient.get('/member/profile', skipAuthError: true)
+        await _apiClient.get(
+              '/member/profile',
+              skipAuthError: true,
+              cachePolicy: CachePolicy.refresh,
+              maxStale: const Duration(minutes: 1),
+            )
             as Map<String, dynamic>;
     final userModel = UserProfileModel.fromJson(userResponse);
     return UserMapper.toEntity(userModel);
@@ -378,7 +389,12 @@ class ApiAuthRepository implements AuthRepository {
           // Try to fetch user profile to populate the session
           try {
             final userResponse =
-                await _apiClient.get('/member/profile', skipAuthError: true)
+                await _apiClient.get(
+                      '/member/profile',
+                      skipAuthError: true,
+                      cachePolicy: CachePolicy.refresh,
+                      maxStale: const Duration(minutes: 1),
+                    )
                     as Map<String, dynamic>;
             final userModel = UserProfileModel.fromJson(userResponse);
             final user = UserMapper.toEntity(userModel);
@@ -466,6 +482,7 @@ class ApiAuthRepository implements AuthRepository {
         _apiClient.setDeviceToken(deviceToken);
       }
       await _sessionRepository.clearSession();
+      await _apiClient.clearCache();
       _currentSession = null;
       _authStateController.add(AuthSession.unauthenticated());
 
@@ -494,6 +511,7 @@ class ApiAuthRepository implements AuthRepository {
         }
         // Clear the persisted session (including the token)
         await _sessionRepository.clearSession();
+        await _apiClient.clearCache();
         _currentSession = null;
         _authStateController.add(AuthSession.unauthenticated());
       }
@@ -843,7 +861,12 @@ class ApiAuthRepository implements AuthRepository {
     }
     final result = await executeApiCall(() async {
       final userResponse =
-          await _apiClient.get('/member/profile') as Map<String, dynamic>;
+          await _apiClient.get(
+                '/member/profile',
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 1),
+              )
+              as Map<String, dynamic>;
 
       final userModel = UserProfileModel.fromJson(userResponse);
       final user = UserMapper.toEntity(userModel);
@@ -973,7 +996,12 @@ class ApiAuthRepository implements AuthRepository {
     }
     return executeApiCall(() async {
       final tierResponse =
-          await _apiClient.get('/member/tier') as Map<String, dynamic>;
+          await _apiClient.get(
+                '/member/tier',
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 5),
+              )
+              as Map<String, dynamic>;
 
       final tierModel = MemberTierModel.fromJson(tierResponse);
       final currentUser = _currentSession?.user;
@@ -1015,7 +1043,12 @@ class ApiAuthRepository implements AuthRepository {
     }
     return executeApiCall(() async {
       final response =
-          await _apiClient.get('/user/verification-status', skipAuthError: true)
+          await _apiClient.get(
+                '/user/verification-status',
+                skipAuthError: true,
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 1),
+              )
               as Map<String, dynamic>;
       final model = VerificationStatusModel.fromJson(response);
       final status = VerificationMapper.toEntity(model);

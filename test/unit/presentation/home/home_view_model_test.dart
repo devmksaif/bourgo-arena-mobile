@@ -3,9 +3,11 @@ import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/notification/get_unread_notification_count_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/notification/get_notifications_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
 import 'package:bourgo_arena_mobile/domain/entities/service.dart';
+import 'package:bourgo_arena_mobile/domain/entities/notification.dart';
+import 'package:bourgo_arena_mobile/domain/core/paginated_result.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
 import 'package:bourgo_arena_mobile/presentation/home/home_view_model.dart';
@@ -17,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
+import 'package:bourgo_arena_mobile/domain/entities/auth_state.dart';
 
 class _MockGetActivitiesUseCase extends Mock implements GetActivitiesUseCase {}
 
@@ -26,8 +29,8 @@ class _MockGetServicesUseCase extends Mock implements GetServicesUseCase {}
 
 class _MockGetEventsUseCase extends Mock implements GetEventsUseCase {}
 
-class _MockGetUnreadNotificationCountUseCase extends Mock
-    implements GetUnreadNotificationCountUseCase {}
+class _MockGetNotificationsUseCase extends Mock
+    implements GetNotificationsUseCase {}
 
 class _MockAuthStateNotifier extends Mock implements AuthStateNotifier {}
 
@@ -36,7 +39,7 @@ void main() {
   late _MockGetCoursesUseCase mockGetCourses;
   late _MockGetServicesUseCase mockGetServices;
   late _MockGetEventsUseCase mockGetEvents;
-  late _MockGetUnreadNotificationCountUseCase mockGetUnreadNotificationCount;
+  late _MockGetNotificationsUseCase mockGetNotifications;
   late _MockAuthStateNotifier mockAuthStateNotifier;
   late HomeViewModel viewModel;
 
@@ -76,22 +79,33 @@ void main() {
     mockGetCourses = _MockGetCoursesUseCase();
     mockGetEvents = _MockGetEventsUseCase();
     mockGetServices = _MockGetServicesUseCase();
-    mockGetUnreadNotificationCount = _MockGetUnreadNotificationCountUseCase();
+    mockGetNotifications = _MockGetNotificationsUseCase();
     mockAuthStateNotifier = _MockAuthStateNotifier();
 
     when(() => mockAuthStateNotifier.isAuthenticated).thenReturn(true);
+    when(() => mockAuthStateNotifier.state).thenReturn(AuthState.authenticated);
     locator.registerSingleton<AuthStateNotifier>(mockAuthStateNotifier);
 
     when(
-      () => mockGetUnreadNotificationCount(),
-    ).thenAnswer((_) async => const Success(0));
+      () => mockGetNotifications(page: 1),
+    ).thenAnswer(
+      (_) async => const Success(
+        PaginatedResult(
+          data: <Notification>[],
+          currentPage: 1,
+          lastPage: 1,
+          total: 0,
+          hasMore: false,
+        ),
+      ),
+    );
 
     viewModel = HomeViewModel(
       getActivitiesUseCase: mockGetActivities,
       getCoursesUseCase: mockGetCourses,
       getServicesUseCase: mockGetServices,
       getEventsUseCase: mockGetEvents,
-      getUnreadNotificationCountUseCase: mockGetUnreadNotificationCount,
+      getNotificationsUseCase: mockGetNotifications,
     );
   });
 

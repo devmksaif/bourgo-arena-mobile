@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
@@ -99,6 +100,7 @@ class ApiFamilyRepository implements FamilyRepository {
                 as Map<String, dynamic>;
       }
 
+      unawaited(_apiClient.invalidateCacheForPath('/family/children'));
       return Result.success(
         ChildMapper.toEntity(ChildProfileModel.fromJson(response)),
       );
@@ -147,6 +149,7 @@ class ApiFamilyRepository implements FamilyRepository {
                 as Map<String, dynamic>;
       }
 
+      unawaited(_apiClient.invalidateCacheForPath('/family/children'));
       return Result.success(
         ChildMapper.toEntity(ChildProfileModel.fromJson(response)),
       );
@@ -157,6 +160,7 @@ class ApiFamilyRepository implements FamilyRepository {
   Future<Result<void, Failure>> removeChild(String id) {
     return executeApiCall(() async {
       await _apiClient.delete('/family/children/$id');
+      unawaited(_apiClient.invalidateCacheForPath('/family/children'));
       return Result.success(null);
     });
   }
@@ -186,6 +190,7 @@ class ApiFamilyRepository implements FamilyRepository {
   Future<Result<void, Failure>> disableFamilyFeature() {
     return executeApiCall(() async {
       await _apiClient.post('/family/disable-feature', {});
+      unawaited(_apiClient.invalidateCacheForPath('/family'));
       return Result.success(null);
     });
   }
@@ -196,6 +201,7 @@ class ApiFamilyRepository implements FamilyRepository {
       final response =
           await _apiClient.post('/family/enable-feature', {})
               as Map<String, dynamic>;
+      unawaited(_apiClient.invalidateCacheForPath('/family'));
       final data = response['data'] as Map<String, dynamic>?;
       return Result.success(data?['is_parent_account'] == true);
     });
@@ -225,6 +231,7 @@ class ApiFamilyRepository implements FamilyRepository {
       final response =
           await _apiClient.post('/family/children/$childId/subscriptions', body)
               as Map<String, dynamic>;
+      unawaited(_apiClient.invalidateCacheForPath('/family/children/$childId/subscriptions'));
       return Result.success(
         SubscriptionMapper.toEntity(SubscriptionModel.fromJson(response)),
       );
@@ -337,6 +344,7 @@ class ApiFamilyRepository implements FamilyRepository {
                 {'date': date},
               )
               as Map<String, dynamic>;
+      unawaited(_apiClient.invalidateCacheForPath('/family/children/$childId'));
       return Result.success(
         ChildBookingMapper.toEntity(ChildBookingModel.fromJson(response)),
       );
@@ -417,6 +425,7 @@ class ApiFamilyRepository implements FamilyRepository {
                 {},
               )
               as Map<String, dynamic>;
+      unawaited(_apiClient.invalidateCacheForPath('/family/children/$childId/bookings'));
       return Result.success(
         ChildBookingMapper.toEntity(ChildBookingModel.fromJson(response)),
       );

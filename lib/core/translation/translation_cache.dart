@@ -1,8 +1,10 @@
+import 'dart:developer' as developer;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TranslationCache {
   static const _keyPrefix = 'tr_';
   static const _ttl = Duration(days: 30);
+  static const _maxEntries = 1000;
 
   SharedPreferences? _prefs;
   final Map<String, String> _memory = {};
@@ -15,8 +17,8 @@ class TranslationCache {
     try {
       _prefs = await SharedPreferences.getInstance();
       _loadFromPrefs();
-    } catch (_) {
-      // SharedPreferences not available — use in-memory only
+    } catch (e) {
+      developer.log('TranslationCache init failed: $e', name: 'TranslationCache');
     }
   }
 
@@ -39,12 +41,19 @@ class TranslationCache {
         final translated = parts[1];
         _memory[key.replaceFirst(_keyPrefix, '')] = translated;
         _timestamps[key.replaceFirst(_keyPrefix, '')] = timestamp;
-      } catch (_) {}
+      } catch (e) {
+        developer.log(
+          'TranslationCache parse error for key $key: $e',
+          name: 'TranslationCache',
+        );
+      }
     }
   }
 
   String _buildKey(String targetLocale, String sourceText) {
-    return '$targetLocale:${sourceText.hashCode}';
+    // Use the full source text directly in the key instead of hashCode,
+    // because hashCode is not guaranteed stable across Dart runs.
+    return '$targetLocale:$sourceText';
   }
 
   String? get(String targetLocale, String sourceText) {
@@ -57,9 +66,36 @@ class TranslationCache {
     _memory[key] = translated;
     final ts = DateTime.now().millisecondsSinceEpoch;
     _timestamps[key] = ts;
+
+    // Evict oldest entry if we exceed the max cache size
+    if (_memory.length > _maxEntries) {
+      _evictOldest();
+    }
+
     try {
       await _prefs?.setString('$_keyPrefix$key', '$ts|$translated');
-    } catch (_) {}
+    } catch (e) {
+      developer.log(
+        'TranslationCache put failed for key $key: $e',
+        name: 'TranslationCache',
+      );
+    }
+  }
+
+  void _evictOldest() {
+    String? oldestKey;
+    int oldestTs = DateTime.now().millisecondsSinceEpoch;
+    for (final entry in _timestamps.entries) {
+      if (entry.value < oldestTs) {
+        oldestTs = entry.value;
+        oldestKey = entry.key;
+      }
+    }
+    if (oldestKey != null) {
+      _memory.remove(oldestKey);
+      _timestamps.remove(oldestKey);
+      _prefs?.remove('$_keyPrefix$oldestKey');
+    }
   }
 
   Future<void> putAll(String targetLocale, Map<String, String> texts) async {

@@ -17,6 +17,7 @@ import 'package:bourgo_arena_mobile/domain/repositories/session_repository.dart'
 import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'dart:developer' as developer;
 
 /// ViewModel for managing application-wide settings.
 class SettingsViewModel extends BaseViewModel {
@@ -126,6 +127,26 @@ class SettingsViewModel extends BaseViewModel {
   /// Whether family management should be shown.
   bool get showFamilyManagement => true;
 
+  /// Returns [PackageInfo] with a safe fallback on platforms where
+  /// `PackageInfo.fromPlatform()` throws (e.g. Samsung A13 / One UI).
+  static Future<PackageInfo> _safePackageInfo() async {
+    try {
+      return await PackageInfo.fromPlatform();
+    } catch (e) {
+      developer.log(
+        'PackageInfo.fromPlatform() failed: $e',
+        name: 'SettingsViewModel',
+      );
+      return PackageInfo(
+        appName: 'Bourgo Arena',
+        packageName: 'com.bourgo.arena',
+        version: '1.0.0',
+        buildNumber: '1',
+        buildSignature: '',
+      );
+    }
+  }
+
   /// Loads all persisted settings from storage.
   ///
   /// Must be called once after construction (e.g. during DI setup).
@@ -136,7 +157,7 @@ class SettingsViewModel extends BaseViewModel {
       _getNotificationsEnabledUseCase(),
       _isLanguageSelectedUseCase(),
       _isThemeSelectedUseCase(),
-      PackageInfo.fromPlatform(),
+      _safePackageInfo(),
       _sessionRepository.arePromotionalNotificationsEnabled(),
       _sessionRepository.areAccountNotificationsEnabled(),
       _sessionRepository.areReservationsNotificationsEnabled(),

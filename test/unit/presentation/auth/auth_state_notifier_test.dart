@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/device_token_registrar.dart';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
+import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/domain/entities/auth_session.dart';
 import 'package:bourgo_arena_mobile/domain/entities/auth_state.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/auth_repository.dart';
@@ -17,17 +18,21 @@ class MockSessionRepository extends Mock implements SessionRepository {}
 
 class MockDeviceTokenRegistrar extends Mock implements DeviceTokenRegistrar {}
 
+class MockApiClient extends Mock implements ApiClient {}
+
 void main() {
   late AuthStateNotifier notifier;
   late MockAuthRepository mockAuthRepository;
   late MockSessionRepository mockSessionRepository;
   late MockDeviceTokenRegistrar mockDeviceTokenRegistrar;
+  late MockApiClient mockApiClient;
   late StreamController<AuthSession> authStreamController;
 
   setUp(() {
     mockAuthRepository = MockAuthRepository();
     mockSessionRepository = MockSessionRepository();
     mockDeviceTokenRegistrar = MockDeviceTokenRegistrar();
+    mockApiClient = MockApiClient();
     authStreamController = StreamController<AuthSession>();
 
     when(
@@ -38,10 +43,15 @@ void main() {
       () => mockDeviceTokenRegistrar.registerIfPossible(),
     ).thenAnswer((_) async {});
 
+    when(
+      () => mockApiClient.clearCache(),
+    ).thenAnswer((_) async {});
+
     notifier = AuthStateNotifier(
       mockAuthRepository,
       mockSessionRepository,
       mockDeviceTokenRegistrar,
+      mockApiClient,
     );
   });
 

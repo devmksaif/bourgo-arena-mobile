@@ -4,6 +4,7 @@ import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
 import 'package:bourgo_arena_mobile/domain/core/app_error_code.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/pricing_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [PricingRepository].
 class ApiPricingRepository implements PricingRepository {
@@ -20,6 +21,7 @@ class ApiPricingRepository implements PricingRepository {
       // Backend should compute member vs public rate based on tier.
       final response = await _apiClient.get(
         '/activities/$activityId/contextual-price?member_id=$memberId',
+        cachePolicy: CachePolicy.refresh,
       );
 
       if (response is num) {

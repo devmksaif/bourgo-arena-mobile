@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
@@ -8,6 +9,7 @@ import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/loyalty_balance.dart';
 import 'package:bourgo_arena_mobile/domain/entities/loyalty_payment.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/loyalty_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [LoyaltyRepository].
 class ApiLoyaltyRepository implements LoyaltyRepository {
@@ -22,7 +24,12 @@ class ApiLoyaltyRepository implements LoyaltyRepository {
     }
     return executeApiCall(() async {
       final response =
-          await _apiClient.get('/loyalty/balance') as Map<String, dynamic>;
+          await _apiClient.get(
+                '/loyalty/balance',
+                cachePolicy: CachePolicy.refresh,
+                maxStale: const Duration(minutes: 5),
+              )
+              as Map<String, dynamic>;
 
       final data = response['data'] as Map<String, dynamic>? ?? response;
       final model = LoyaltyBalanceModel.fromJson(data);
@@ -39,6 +46,7 @@ class ApiLoyaltyRepository implements LoyaltyRepository {
       final response =
           await _apiClient.post('/loyalty/pay', {'type': type, 'id': id})
               as Map<String, dynamic>;
+      unawaited(_apiClient.invalidateCacheForPath('/loyalty'));
       final data = response['data'] as Map<String, dynamic>? ?? response;
       return Success(data);
     });

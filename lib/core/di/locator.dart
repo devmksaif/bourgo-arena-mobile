@@ -114,19 +114,74 @@ import 'package:bourgo_arena_mobile/domain/usecases/user/update_user_profile_use
 import 'package:bourgo_arena_mobile/presentation/profile/family_management_view_model.dart';
 import 'package:bourgo_arena_mobile/presentation/settings/viewmodels/settings_view_model.dart';
 import 'package:bourgo_arena_mobile/core/utils/device_token_registrar.dart';
+import 'dart:async';
+import 'dart:developer' as developer;
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:hive/hive.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 final locator = GetIt.instance;
 
+/// Creates a [CacheStore] with Hive corruption recovery.
+///
+/// Samsung One UI devices (like the A13) can corrupt Hive boxes during
+/// aggressive storage optimization. This function:
+/// 1. Attempts to create a [HiveCacheStore]
+/// 2. On failure, logs the error and tries to delete the corrupted box
+/// 3. If recovery succeeds, re-creates a fresh [HiveCacheStore]
+/// 4. If recovery also fails, degrades gracefully to [MemCacheStore]
+Future<CacheStore> _createCacheStore(String directory) async {
+  try {
+    return HiveCacheStore(directory, hiveBoxName: 'bourgo_api_cache');
+  } catch (e) {
+    developer.log(
+      'HiveCacheStore creation failed: $e. Attempting box recovery...',
+      name: 'CacheStore',
+    );
+    try {
+      await Hive.deleteBoxFromDisk('bourgo_api_cache', path: directory);
+      developer.log(
+        'Corrupted Hive box deleted. Re-creating...',
+        name: 'CacheStore',
+      );
+      return HiveCacheStore(directory, hiveBoxName: 'bourgo_api_cache');
+    } catch (recoveryError) {
+      developer.log(
+        'Hive recovery failed: $recoveryError. Falling back to MemCacheStore.',
+        name: 'CacheStore',
+      );
+      return MemCacheStore(maxSize: 7340032, maxEntrySize: 512000);
+    }
+  }
+}
+
+/// Schedules a periodic timer to clean stale cache entries every 24 hours.
+/// This prevents unbounded cache growth on storage-constrained devices.
+void _schedulePeriodicCacheCleanup(CacheStore store) {
+  Timer.periodic(const Duration(hours: 24), (_) async {
+    try {
+      await store.clean(staleOnly: true);
+      developer.log('Periodic cache cleanup completed.', name: 'CacheStore');
+    } catch (e) {
+      developer.log('Periodic cache cleanup failed: $e', name: 'CacheStore');
+    }
+  });
+}
+
 /// Initializes the dependency injection container.
 Future<void> initLocator() async {
   // External
-  final sharedPrefs = await SharedPreferences.getInstance();
+  late final SharedPreferences sharedPrefs;
+  try {
+    sharedPrefs = await SharedPreferences.getInstance();
+  } catch (e) {
+    developer.log('SharedPreferences.getInstance() failed: $e', name: 'startup');
+    rethrow; // Fatal — the app cannot function without SharedPreferences
+  }
 
   // Local Session Repository — the single source for all SharedPreferences access.
   locator.registerLazySingleton<SessionRepository>(
@@ -142,13 +197,21 @@ Future<void> initLocator() async {
     () => DeviceIdentityProvider(),
   );
 
-  // Cache store
-  CacheStore cacheStore;
+  // Cache store — with Hive corruption recovery for Samsung A13 / One UI devices
+  late final CacheStore cacheStore;
   if (kIsWeb) {
     cacheStore = MemCacheStore();
   } else {
-    final cacheDir = await getApplicationDocumentsDirectory();
-    cacheStore = HiveCacheStore(cacheDir.path, hiveBoxName: 'bourgo_api_cache');
+    try {
+      final cacheDir = await getApplicationDocumentsDirectory();
+      cacheStore = await _createCacheStore(cacheDir.path);
+    } catch (e) {
+      developer.log(
+        'Failed to get cache directory: $e. Falling back to MemCacheStore.',
+        name: 'CacheStore',
+      );
+      cacheStore = MemCacheStore(maxSize: 7340032, maxEntrySize: 512000);
+    }
   }
 
   // Translation cache & service
@@ -172,6 +235,10 @@ Future<void> initLocator() async {
     allowPostMethod: false,
   );
 
+  // Schedule periodic stale cache cleanup (every 24 hours) to keep disk
+  // usage bounded on storage-constrained devices like the Samsung A13.
+  _schedulePeriodicCacheCleanup(cacheStore);
+
   // Networking
   final apiClient = ApiClient(
     baseUrl: AppConfig.baseUrl,
@@ -188,7 +255,12 @@ Future<void> initLocator() async {
         apiClient.setToken(token);
       }
     },
-    failure: (_) {},
+    failure: (f) {
+      developer.log(
+        'Token retrieval at startup failed: $f',
+        name: 'startup',
+      );
+    },
   );
 
   locator.registerLazySingleton<ApiClient>(() {
@@ -388,7 +460,12 @@ Future<void> initLocator() async {
 
   // State Notifiers
   locator.registerSingletonAsync<AuthStateNotifier>(() async {
-    final notifier = AuthStateNotifier(locator(), locator(), locator());
+    final notifier = AuthStateNotifier(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    );
     await notifier.initialize();
     return notifier;
   });

@@ -111,7 +111,11 @@ class DeviceIdentityService {
           _storage.clearRegistrationData();
         },
       );
-    } catch (_) {
+    } catch (e) {
+      developer.log(
+        'Token refresh failed: $e',
+        name: 'DeviceIdentityService',
+      );
       _storage.clearRegistrationData();
     }
   }

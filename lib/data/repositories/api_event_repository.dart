@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
@@ -7,6 +8,7 @@ import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/bracket.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/event_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 class ApiEventRepository implements EventRepository {
   final ApiClient _apiClient;
@@ -25,6 +27,8 @@ class ApiEventRepository implements EventRepository {
       final response = await _apiClient.get(
         '/events',
         queryParameters: queryParams,
+        cachePolicy: CachePolicy.request,
+        maxStale: const Duration(minutes: 15),
       );
       final List<dynamic> data = response is List
           ? response
@@ -89,6 +93,8 @@ class ApiEventRepository implements EventRepository {
       final response =
           await _apiClient.post('/events/$eventId/register', body)
               as Map<String, dynamic>;
+      unawaited(_apiClient.invalidateCacheForPath('/user/events'));
+      unawaited(_apiClient.invalidateCacheForPath('/events'));
       final status = response['status'] as String? ?? 'pending';
       return Result.success(RegistrationResult(status: status));
     });
@@ -97,7 +103,11 @@ class ApiEventRepository implements EventRepository {
   @override
   Future<Result<List<EventParticipant>, Failure>> getMyEvents() {
     return executeApiCall(() async {
-      final response = await _apiClient.get('/user/events');
+      final response = await _apiClient.get(
+        '/user/events',
+        cachePolicy: CachePolicy.refresh,
+        maxStale: const Duration(minutes: 1),
+      );
       final List<dynamic> data = response is List
           ? response
           : ((response as Map<String, dynamic>)['data'] as List<dynamic>? ??
@@ -118,7 +128,11 @@ class ApiEventRepository implements EventRepository {
   @override
   Future<Result<List<EventParticipant>, Failure>> getAccountRegistrations() {
     return executeApiCall(() async {
-      final response = await _apiClient.get('/user/events');
+      final response = await _apiClient.get(
+        '/user/events',
+        cachePolicy: CachePolicy.refresh,
+        maxStale: const Duration(minutes: 1),
+      );
       final List<dynamic> data = response is List
           ? response
           : ((response as Map<String, dynamic>)['data'] as List<dynamic>? ??
@@ -145,6 +159,8 @@ class ApiEventRepository implements EventRepository {
         body['child_id'] = childId;
       }
       await _apiClient.post('/events/$eventId/withdraw', body);
+      unawaited(_apiClient.invalidateCacheForPath('/user/events'));
+      unawaited(_apiClient.invalidateCacheForPath('/events'));
       return Result.success(null);
     });
   }
@@ -160,6 +176,8 @@ class ApiEventRepository implements EventRepository {
         body['child_id'] = childId;
       }
       await _apiClient.post('/events/$eventId/check-in', body);
+      unawaited(_apiClient.invalidateCacheForPath('/user/events'));
+      unawaited(_apiClient.invalidateCacheForPath('/events'));
       return Result.success(null);
     });
   }

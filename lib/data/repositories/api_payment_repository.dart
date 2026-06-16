@@ -6,6 +6,7 @@ import 'package:bourgo_arena_mobile/data/models/payment_model.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/payment.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/payment_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 class ApiPaymentRepository implements PaymentRepository {
   final ApiClient _apiClient;
@@ -26,6 +27,8 @@ class ApiPaymentRepository implements PaymentRepository {
                   'page': page.toString(),
                   'per_page': limit.toString(),
                 },
+                cachePolicy: CachePolicy.request,
+                maxStale: const Duration(minutes: 5),
               )
               as Map<String, dynamic>;
 

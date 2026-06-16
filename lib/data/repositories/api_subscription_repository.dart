@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/api/api_error_handler.dart';
@@ -6,6 +7,7 @@ import 'package:bourgo_arena_mobile/data/models/subscription_model.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/subscription.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/subscription_repository.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 /// Laravel API implementation of [SubscriptionRepository].
 class ApiSubscriptionRepository implements SubscriptionRepository {
@@ -22,6 +24,8 @@ class ApiSubscriptionRepository implements SubscriptionRepository {
       final response = await _apiClient.get(
         '/member/subscription',
         fullResponse: true,
+        cachePolicy: CachePolicy.refresh,
+        maxStale: const Duration(minutes: 5),
       );
 
       final data =
@@ -79,6 +83,7 @@ class ApiSubscriptionRepository implements SubscriptionRepository {
             await _apiClient.post('/subscriptions', body)
                 as Map<String, dynamic>;
       }
+      unawaited(_apiClient.invalidateCacheForPath('/member/subscription'));
       final data = response['data'] as Map<String, dynamic>? ?? response;
       return Result.success(
         SubscriptionMapper.toEntity(SubscriptionModel.fromJson(data)),
@@ -90,6 +95,7 @@ class ApiSubscriptionRepository implements SubscriptionRepository {
   Future<Result<void, Failure>> cancelSubscription(String subscriptionId) {
     return executeApiCall(() async {
       await _apiClient.post('/subscriptions/$subscriptionId/cancel', {});
+      unawaited(_apiClient.invalidateCacheForPath('/member/subscription'));
       return Result.success(null);
     });
   }
