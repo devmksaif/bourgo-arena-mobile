@@ -6,12 +6,9 @@ import 'package:bourgo_arena_mobile/domain/entities/reservation_with_payment.dar
 import 'package:bourgo_arena_mobile/domain/entities/time_slot.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_time_slots_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/booking/cancel_booking_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/check_availability_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/get_user_bookings_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/make_reservation_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/core/failure.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/get_member_tier_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/project_points_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/pricing/get_contextual_price_use_case.dart';
@@ -34,11 +31,6 @@ class MockMakeReservationUseCase extends Mock
 
 class MockCheckAvailabilityUseCase extends Mock
     implements CheckAvailabilityUseCase {}
-
-class MockCancelBookingUseCase extends Mock implements CancelBookingUseCase {}
-
-class MockGetFamilyMembersUseCase extends Mock
-    implements GetFamilyMembersUseCase {}
 
 class MockGetUserProfileUseCase extends Mock implements GetUserProfileUseCase {}
 
@@ -76,8 +68,6 @@ void main() {
   late MockGetUserBookingsUseCase mockGetUserBookingsUseCase;
   late MockMakeReservationUseCase mockMakeReservationUseCase;
   late MockCheckAvailabilityUseCase mockCheckAvailabilityUseCase;
-  late MockCancelBookingUseCase mockCancelBookingUseCase;
-  late MockGetFamilyMembersUseCase mockGetFamilyMembersUseCase;
   late MockGetUserProfileUseCase mockGetUserProfileUseCase;
   late MockGetContextualPriceUseCase mockGetContextualPriceUseCase;
   late MockGetMemberTierUseCase mockGetMemberTierUseCase;
@@ -123,8 +113,6 @@ void main() {
     mockGetUserBookingsUseCase = MockGetUserBookingsUseCase();
     mockMakeReservationUseCase = MockMakeReservationUseCase();
     mockCheckAvailabilityUseCase = MockCheckAvailabilityUseCase();
-    mockCancelBookingUseCase = MockCancelBookingUseCase();
-    mockGetFamilyMembersUseCase = MockGetFamilyMembersUseCase();
     mockGetUserProfileUseCase = MockGetUserProfileUseCase();
     mockGetContextualPriceUseCase = MockGetContextualPriceUseCase();
     mockGetMemberTierUseCase = MockGetMemberTierUseCase();
@@ -148,12 +136,6 @@ void main() {
     when(
       () => mockCheckAvailabilityUseCase(any(), any()),
     ).thenAnswer((_) async => Result.success(true));
-    when(
-      () => mockCancelBookingUseCase(any()),
-    ).thenAnswer((_) async => Result.success(null));
-    when(
-      () => mockGetFamilyMembersUseCase(),
-    ).thenAnswer((_) async => Result.success([]));
     when(() => mockGetUserProfileUseCase()).thenAnswer(
       (_) async => Result.failure(
         const ServerFailure(AppErrorCode.serverError, 'error'),
@@ -168,8 +150,6 @@ void main() {
       getUserBookingsUseCase: mockGetUserBookingsUseCase,
       checkAvailabilityUseCase: mockCheckAvailabilityUseCase,
       makeReservationUseCase: mockMakeReservationUseCase,
-      cancelBookingUseCase: mockCancelBookingUseCase,
-      getFamilyMembersUseCase: mockGetFamilyMembersUseCase,
       getUserProfileUseCase: mockGetUserProfileUseCase,
       getContextualPriceUseCase: mockGetContextualPriceUseCase,
       getMemberTierUseCase: mockGetMemberTierUseCase,

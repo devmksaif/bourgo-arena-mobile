@@ -1,3 +1,6 @@
+import 'dart:developer' as developer;
+
+import 'package:bourgo_arena_mobile/core/config/app_config.dart';
 import 'package:bourgo_arena_mobile/data/mappers/subscription_mapper.dart';
 import 'package:bourgo_arena_mobile/data/models/child_profile_model.dart';
 import 'package:bourgo_arena_mobile/data/models/user_profile_model.dart';
@@ -18,7 +21,7 @@ class UserMapper {
               : ''),
       email: model.email,
       phone: model.phone,
-      avatarUrl: model.avatarUrl,
+      avatarUrl: _normalizeUrl(model.avatarUrl),
       loyaltyPoints: model.loyaltyPoints,
       subscriptionLevel: model.subscriptionLevel,
       subscriptionExpiry: model.subscriptionExpiry,
@@ -66,7 +69,7 @@ class ChildMapper {
       lastName: model.lastName,
       birthDate: model.birthDate,
       gender: model.gender,
-      avatarUrl: model.avatarUrl,
+      avatarUrl: _normalizeUrl(model.avatarUrl),
       status: model.status ?? 'active',
       isArchived: model.isArchived ?? false,
       hasActiveSubscription: model.hasActiveSubscription ?? false,
@@ -97,4 +100,12 @@ class ChildMapper {
       createdAt: entity.createdAt?.toIso8601String(),
     );
   }
+}
+
+String? _normalizeUrl(String? url) {
+  if (url == null || url.isEmpty) return null;
+  if (url.startsWith('http')) return url;
+  final normalized = '${AppConfig.storageBaseUrl}$url';
+  developer.log('Normalized relative avatar URL: $url → $normalized');
+  return normalized;
 }

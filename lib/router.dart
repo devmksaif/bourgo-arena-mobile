@@ -378,9 +378,12 @@ GoRouter createRouter(
           return AccountSetupScreen(registrationData: data);
         }
 
-        // Fallback for users who just logged in and need onboarding
+        // Fallback for users who just logged in and need onboarding.
+        // They already have an account, so the screen must update the profile
+        // instead of calling the complete-registration endpoint again.
         final user = authStateNotifier.session.user;
         final registrationData = {
+          'isExistingUser': true,
           'firstName': user?.firstName ?? '',
           'lastName': user?.lastName ?? '',
           'email': user?.email ?? '',

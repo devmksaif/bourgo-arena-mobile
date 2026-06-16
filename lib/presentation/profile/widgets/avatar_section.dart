@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -114,6 +116,7 @@ class _AvatarSectionState extends State<AvatarSection>
           return _buildShimmer(theme);
         },
         errorBuilder: (context, error, stackTrace) {
+          developer.log('AvatarSection: failed to load $url', error: error, stackTrace: stackTrace);
           return Container(
             color: theme.colorScheme.primary.withValues(alpha: 0.1),
             child: Icon(

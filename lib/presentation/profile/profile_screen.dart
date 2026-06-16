@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:bourgo_arena_mobile/domain/entities/user.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/auth_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/auth/logout_use_case.dart';
@@ -287,6 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                       );
                                     },
                                 errorBuilder: (context, error, stackTrace) {
+                                  developer.log('ProfileScreen: failed to load ${user.avatarUrl}', error: error, stackTrace: stackTrace);
                                   return Container(
                                     decoration: BoxDecoration(
                                       color: appColors.bgElevated,

@@ -7,38 +7,20 @@ class ProgressStepper extends StatelessWidget {
   /// The current active step (0, 1, or 2).
   final int currentStep;
 
-  /// Whether the booking flow includes a member selection step.
-  final bool isFamilyFlow;
-
   /// Creates a new [ProgressStepper] instance.
   const ProgressStepper({
     super.key,
     required this.currentStep,
-    required this.isFamilyFlow,
   });
 
   @override
   Widget build(BuildContext context) {
-    final steps = isFamilyFlow
-        ? [
-            (Symbols.person, AppLocalizations.of(context)!.bookingStepMember),
-            (
-              Symbols.sports_soccer,
-              AppLocalizations.of(context)!.bookingStepSport,
-            ),
-            (Symbols.info, AppLocalizations.of(context)!.bookingStepDetails),
-            (Symbols.schedule, AppLocalizations.of(context)!.bookingStepTime),
-            (Symbols.payment, AppLocalizations.of(context)!.bookingStepPayment),
-          ]
-        : [
-            (
-              Symbols.sports_soccer,
-              AppLocalizations.of(context)!.bookingStepSport,
-            ),
-            (Symbols.info, AppLocalizations.of(context)!.bookingStepDetails),
-            (Symbols.schedule, AppLocalizations.of(context)!.bookingStepTime),
-            (Symbols.payment, AppLocalizations.of(context)!.bookingStepPayment),
-          ];
+    final steps = [
+      (Symbols.sports_soccer, AppLocalizations.of(context)!.bookingStepSport),
+      (Symbols.info, AppLocalizations.of(context)!.bookingStepDetails),
+      (Symbols.schedule, AppLocalizations.of(context)!.bookingStepTime),
+      (Symbols.payment, AppLocalizations.of(context)!.bookingStepPayment),
+    ];
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24),

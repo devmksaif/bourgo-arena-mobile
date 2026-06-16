@@ -4,12 +4,15 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/core/utils/haptic_utils.dart';
+import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import '../../common/widgets/app_toast.dart';
+import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/auth_state.dart';
 import 'package:bourgo_arena_mobile/domain/entities/child_profile.dart';
 import 'package:bourgo_arena_mobile/domain/entities/user.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/auth_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/auth/complete_registration_use_case.dart';
+import 'package:bourgo_arena_mobile/domain/usecases/user/update_user_profile_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/session_repository.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/widgets/auth_background.dart';
@@ -199,50 +202,13 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
     });
 
     try {
-      final completeRegistrationUseCase = locator<CompleteRegistrationUseCase>();
       final authStateNotifier = locator<AuthStateNotifier>();
-      final result = await completeRegistrationUseCase(_buildRegistrationUser());
 
-      if (!mounted) return;
-
-      result.fold(
-        onSuccess: (_) {
-          if (_avatarFilePath != null) {
-            unawaited(locator<AuthRepository>().uploadAvatar(_avatarFilePath!));
-          }
-
-          final currentState = authStateNotifier.state;
-          final onboardingCompleted =
-              authStateNotifier.session.verificationData?.onboardingCompleted ??
-              false;
-
-          if (currentState == AuthState.authenticated) {
-            GoRouter.of(context).go('/home');
-          } else if (currentState == AuthState.pendingAdditionalVerification &&
-              onboardingCompleted) {
-            GoRouter.of(context).go(
-              '/verify-additional-method',
-              extra: const {'from_onboarding': true},
-            );
-          } else if (currentState == AuthState.pendingVerification) {
-            GoRouter.of(context).go('/verification-method');
-          } else if (currentState == AuthState.pendingOnboarding ||
-              !onboardingCompleted) {
-            GoRouter.of(context).go('/account-setup', extra: _data);
-          } else {
-            AppToast.show(
-              context,
-              AppLocalizations.of(context)!.accountSetupSessionExpired,
-              type: AppToastType.info,
-            );
-            GoRouter.of(context).go('/login');
-          }
-        },
-        onFailure: (failure) {
-          AppHaptics.error();
-          AppToast.show(context, failure.message, type: AppToastType.error);
-        },
-      );
+      if (_data['isExistingUser'] == true) {
+        await _updateExistingUserProfile(authStateNotifier);
+      } else {
+        await _completeNewUserRegistration(authStateNotifier);
+      }
     } catch (e) {
       if (mounted) {
         AppHaptics.error();
@@ -254,6 +220,119 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
           _isSubmitting = false;
         });
       }
+    }
+  }
+
+  Future<void> _completeNewUserRegistration(AuthStateNotifier authStateNotifier) async {
+    final result = await locator<CompleteRegistrationUseCase>()(
+      _buildRegistrationUser(),
+    );
+
+    if (!mounted) return;
+
+    result.fold(
+      onSuccess: (_) {
+        _handleAvatarUpload();
+        _routeAfterSubmission(authStateNotifier);
+      },
+      onFailure: (failure) {
+        if (mounted) {
+          AppHaptics.error();
+          AppToast.show(context, failure.message, type: AppToastType.error);
+        }
+      },
+    );
+  }
+
+  Future<void> _updateExistingUserProfile(AuthStateNotifier authStateNotifier) async {
+    final sessionUser = authStateNotifier.session.user;
+    if (sessionUser == null) {
+      if (mounted) {
+        AppToast.show(
+          context,
+          AppLocalizations.of(context)!.accountSetupSessionExpired,
+          type: AppToastType.info,
+        );
+        GoRouter.of(context).go('/login');
+      }
+      return;
+    }
+
+    final updatedUser = sessionUser.copyWith(
+      firstName: _firstNameController.text.trim(),
+      lastName: _lastNameController.text.trim(),
+      email: _emailController.text.trim(),
+      phone: _phoneController.text.trim(),
+      gender: _selectedGender,
+      birthDate: _selectedBirthDate,
+      isParentAccount: _data['isParentAccount'] == true,
+      children: (_data['familyMembers'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    e is ChildProfile
+                        ? e
+                        : ChildProfile.fromMap(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          sessionUser.children,
+    );
+
+    final result = await locator<UpdateUserProfileUseCase>()(updatedUser);
+
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      _handleAvatarUpload();
+
+      // Refresh the auth session so the router can see the updated backend
+      // state. For existing users the backend should move them out of
+      // pending_onboarding once the missing profile fields are saved.
+      await locator<AuthRepository>().getUserProfile();
+
+      if (!mounted) return;
+      _routeAfterSubmission(authStateNotifier);
+    } else {
+      final failure = (result as FailureResult<User, Failure>).failure;
+      if (mounted) {
+        AppHaptics.error();
+        AppToast.show(context, failure.message, type: AppToastType.error);
+      }
+    }
+  }
+
+  void _handleAvatarUpload() {
+    if (_avatarFilePath != null) {
+      unawaited(locator<AuthRepository>().uploadAvatar(_avatarFilePath!));
+    }
+  }
+
+  void _routeAfterSubmission(AuthStateNotifier authStateNotifier) {
+    if (!mounted) return;
+
+    final currentState = authStateNotifier.state;
+    final onboardingCompleted =
+        authStateNotifier.session.verificationData?.onboardingCompleted ?? false;
+
+    if (currentState == AuthState.authenticated) {
+      GoRouter.of(context).go('/home');
+    } else if (currentState == AuthState.pendingAdditionalVerification &&
+        onboardingCompleted) {
+      GoRouter.of(context).go(
+        '/verify-additional-method',
+        extra: const {'from_onboarding': true},
+      );
+    } else if (currentState == AuthState.pendingVerification) {
+      GoRouter.of(context).go('/verification-method');
+    } else if (currentState == AuthState.pendingOnboarding ||
+        !onboardingCompleted) {
+      GoRouter.of(context).go('/account-setup', extra: _data);
+    } else {
+      AppToast.show(
+        context,
+        AppLocalizations.of(context)!.accountSetupSessionExpired,
+        type: AppToastType.info,
+      );
+      GoRouter.of(context).go('/login');
     }
   }
 

@@ -1,11 +1,9 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
-import 'package:bourgo_arena_mobile/domain/entities/family_member.dart';
 import 'package:bourgo_arena_mobile/domain/entities/member_tier.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_course_sessions_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/enroll_in_course_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/get_member_tier_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/user/get_user_profile_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/subscription/get_active_subscriptions_use_case.dart';
@@ -62,7 +60,6 @@ class PlanningViewModel extends BaseViewModel {
 
   final GetCoursesUseCase _getCoursesUseCase;
   final GetCourseSessionsUseCase _getCourseSessionsUseCase;
-  final GetFamilyMembersUseCase _getFamilyMembersUseCase;
   final GetMemberTierUseCase _getMemberTierUseCase;
   final GetUserProfileUseCase _getUserProfileUseCase;
   final BookCourseSessionUseCase _bookSessionUseCase;
@@ -74,8 +71,8 @@ class PlanningViewModel extends BaseViewModel {
   List<PlanningEntry> _allSessions = [];
   Map<int, List<PlanningEntry>> _sessionsByDay = {};
 
-  List<FamilyMember> _familyMembers = [];
-  FamilyMember? _selectedMember;
+  bool _showFamilyFeatures = false;
+  String? _selectedChildId;
   MemberTier _selectedMemberTier = MemberTier.public;
   bool _isLoading = false;
   bool _isSubscriptionGate = false;
@@ -86,8 +83,8 @@ class PlanningViewModel extends BaseViewModel {
   Map<int, List<PlanningEntry>> get sessionsByDay => _sessionsByDay;
   List<int> get availableDays => _sessionsByDay.keys.toList()..sort();
 
-  List<FamilyMember> get familyMembers => _familyMembers;
-  FamilyMember? get selectedMember => _selectedMember;
+  bool get showFamilyFeatures => _showFamilyFeatures;
+  String? get selectedChildId => _selectedChildId;
   MemberTier get selectedMemberTier => _selectedMemberTier;
 
   bool get isLoading => _isLoading;
@@ -99,7 +96,6 @@ class PlanningViewModel extends BaseViewModel {
   PlanningViewModel({
     required GetCoursesUseCase getCoursesUseCase,
     required GetCourseSessionsUseCase getCourseSessionsUseCase,
-    required GetFamilyMembersUseCase getFamilyMembersUseCase,
     required GetMemberTierUseCase getMemberTierUseCase,
     required GetUserProfileUseCase getUserProfileUseCase,
     required BookCourseSessionUseCase bookSessionUseCase,
@@ -108,7 +104,6 @@ class PlanningViewModel extends BaseViewModel {
     required GetServicesUseCase getServicesUseCase,
   }) : _getCoursesUseCase = getCoursesUseCase,
        _getCourseSessionsUseCase = getCourseSessionsUseCase,
-       _getFamilyMembersUseCase = getFamilyMembersUseCase,
        _getMemberTierUseCase = getMemberTierUseCase,
        _getUserProfileUseCase = getUserProfileUseCase,
        _bookSessionUseCase = bookSessionUseCase,
@@ -208,20 +203,22 @@ class PlanningViewModel extends BaseViewModel {
   }
 
   Future<void> _loadFamilyContext() async {
-    final membersResult = await _getFamilyMembersUseCase();
-    membersResult.when(
-      success: (members) => _familyMembers = members,
-      failure: (_) => developer.log('Failed to load family members'),
-    );
-
     final profileResult = await _getUserProfileUseCase();
     profileResult.when(
       success: (user) {
+        final prefs = user.preferences ?? {};
+        _showFamilyFeatures =
+            (prefs['app']?['family_enabled'] as bool? ?? false) ||
+                user.isParentAccount ||
+                user.children.isNotEmpty;
         _selectedMemberTier = _getMemberTierUseCase(
           subscriptionLevel: user.subscriptionLevel,
         );
       },
-      failure: (_) => _selectedMemberTier = MemberTier.public,
+      failure: (_) {
+        _showFamilyFeatures = false;
+        _selectedMemberTier = MemberTier.public;
+      },
     );
   }
 
@@ -269,8 +266,8 @@ class PlanningViewModel extends BaseViewModel {
     }
   }
 
-  void selectMember(FamilyMember? member) {
-    _selectedMember = member;
+  void setSelectedChildId(String? childId) {
+    _selectedChildId = childId;
     notifyListeners();
   }
 

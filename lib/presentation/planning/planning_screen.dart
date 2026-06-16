@@ -6,7 +6,6 @@ import 'package:bourgo_arena_mobile/domain/usecases/service/get_services_use_cas
 import 'package:go_router/go_router.dart';
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/get_member_tier_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/user/get_user_profile_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
@@ -19,8 +18,8 @@ import 'package:bourgo_arena_mobile/presentation/common/widgets/premium_error_st
 import '../common/widgets/app_toast.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/celebration_overlay.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/confirm_action_modal.dart';
+import 'package:bourgo_arena_mobile/presentation/common/widgets/child_selector_sheet.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
-import 'package:bourgo_arena_mobile/core/utils/haptic_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -48,7 +47,6 @@ class _PlanningScreenState extends State<PlanningScreen> {
         PlanningViewModel(
           getCoursesUseCase: locator<GetCoursesUseCase>(),
           getCourseSessionsUseCase: locator<GetCourseSessionsUseCase>(),
-          getFamilyMembersUseCase: locator<GetFamilyMembersUseCase>(),
           getMemberTierUseCase: locator<GetMemberTierUseCase>(),
           getUserProfileUseCase: locator<GetUserProfileUseCase>(),
           bookSessionUseCase: locator<BookCourseSessionUseCase>(),
@@ -85,8 +83,24 @@ class _PlanningScreenState extends State<PlanningScreen> {
               ),
             ),
             actions: [
-              if (_viewModel.familyMembers.length > 1)
-                _MemberSelector(viewModel: _viewModel),
+              if (_viewModel.showFamilyFeatures)
+                IconButton(
+                  icon: Icon(
+                    _viewModel.selectedChildId == null
+                        ? Symbols.person
+                        : Symbols.group,
+                  ),
+                  tooltip: AppLocalizations.of(context)!.childSelectorTitle,
+                  onPressed: () async {
+                    final childId = await showChildSelectorSheet(context);
+                    if (!mounted) return;
+                    if (childId == kAddChildSentinel) {
+                      await context.push('/add-child');
+                      return;
+                    }
+                    _viewModel.setSelectedChildId(childId);
+                  },
+                ),
               const SizedBox(width: 8),
             ],
           ),
@@ -321,72 +335,6 @@ class _PlanningScreenState extends State<PlanningScreen> {
       date = date.add(const Duration(days: 1));
     }
     return date;
-  }
-}
-
-class _MemberSelector extends StatelessWidget {
-  final PlanningViewModel viewModel;
-
-  const _MemberSelector({required this.viewModel});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return PopupMenuButton<String>(
-      initialValue: viewModel.selectedMember?.id,
-      tooltip: '',
-      splashRadius: 14,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      onOpened: AppHaptics.light,
-      onSelected: (id) {
-        AppHaptics.selection();
-        final member = viewModel.familyMembers.firstWhere((m) => m.id == id);
-        viewModel.selectMember(member);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.primary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: theme.colorScheme.primary.withValues(alpha: 0.2),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              viewModel.selectedMember?.name ??
-                  AppLocalizations.of(context)!.meLabel,
-              style: TextStyle(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w900,
-                fontSize: 11,
-                letterSpacing: 0.5,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 16,
-              color: theme.colorScheme.primary,
-            ),
-          ],
-        ),
-      ),
-      itemBuilder: (context) => viewModel.familyMembers.map((m) {
-        return PopupMenuItem(
-          value: m.id,
-          child: Text(
-            m.isPrimary
-                ? AppLocalizations.of(context)!.meMemberName(m.name)
-                : m.name,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        );
-      }).toList(),
-    );
   }
 }
 

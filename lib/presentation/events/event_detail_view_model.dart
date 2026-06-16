@@ -1,11 +1,8 @@
 import 'package:bourgo_arena_mobile/core/base/base_view_model.dart';
 import 'package:bourgo_arena_mobile/core/translation/translatable.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
-import 'package:bourgo_arena_mobile/domain/entities/family_member.dart';
-import 'package:bourgo_arena_mobile/domain/repositories/event_repository.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 
 class EventDetailViewModel extends BaseViewModel with Translatable {
   final GetEventByIdUseCase _getEventByIdUseCase;
@@ -13,8 +10,6 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
   final WithdrawFromEventUseCase _withdrawUseCase;
   final CheckInToEventUseCase _checkInUseCase;
   final UserRepository _userRepository;
-  final GetFamilyMembersUseCase _getFamilyMembersUseCase;
-  final EventRepository _eventRepository;
 
   Event? _event;
   bool _isLoading = true;
@@ -23,9 +18,7 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
   bool _isRegistered = false;
   bool _isCheckedIn = false;
   bool _showFamilyFeatures = false;
-  List<FamilyMember> _familyMembers = [];
-  FamilyMember? _selectedMember;
-  List<EventParticipant> _allRegistrations = [];
+  String? _selectedChildId;
 
   Event? get event => _event;
   bool get isLoading => _isLoading;
@@ -35,8 +28,7 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
   bool get isRegistered => _isRegistered;
   bool get isCheckedIn => _isCheckedIn;
   bool get showFamilyFeatures => _showFamilyFeatures;
-  List<FamilyMember> get familyMembers => _familyMembers;
-  FamilyMember? get selectedMember => _selectedMember;
+  String? get selectedChildId => _selectedChildId;
 
   EventDetailViewModel({
     required GetEventByIdUseCase getEventByIdUseCase,
@@ -44,15 +36,11 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
     required WithdrawFromEventUseCase withdrawUseCase,
     required CheckInToEventUseCase checkInUseCase,
     required UserRepository userRepository,
-    required GetFamilyMembersUseCase getFamilyMembersUseCase,
-    required EventRepository eventRepository,
   }) : _getEventByIdUseCase = getEventByIdUseCase,
        _registerUseCase = registerUseCase,
        _withdrawUseCase = withdrawUseCase,
        _checkInUseCase = checkInUseCase,
-       _userRepository = userRepository,
-       _getFamilyMembersUseCase = getFamilyMembersUseCase,
-       _eventRepository = eventRepository;
+       _userRepository = userRepository;
 
   Future<void> initialize(String eventId, Event? initialEvent) async {
     if (initialEvent != null) {
@@ -76,7 +64,6 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
         _event = event;
         _isRegistered = event.isRegistered;
         _isLoading = false;
-        _updateSelectedMemberStatus();
         _translateEvent(event);
       },
       failure: (f) {
@@ -91,89 +78,22 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
     if (_event == null) return;
 
     final userResult = await _userRepository.getUserProfile();
-    bool familyEnabled = false;
     userResult.when(
       success: (user) {
         final prefs = user.preferences ?? {};
-        familyEnabled =
+        _showFamilyFeatures =
             (prefs['app']?['family_enabled'] as bool? ?? false) ||
             user.isParentAccount ||
             user.children.isNotEmpty;
       },
       failure: (_) {},
     );
-
-    if (familyEnabled) {
-      final membersResult = await _getFamilyMembersUseCase();
-      final regsResult = await _eventRepository.getAccountRegistrations();
-      List<FamilyMember> members = [];
-      membersResult.when(success: (m) => members = m, failure: (_) {});
-      List<EventParticipant> regs = [];
-      regsResult.when(success: (r) => regs = r, failure: (_) {});
-
-      _showFamilyFeatures = true;
-      _familyMembers = members;
-      _allRegistrations = regs;
-      if (members.isNotEmpty) {
-        _selectedMember ??= members.firstWhere(
-          (m) => m.isPrimary,
-          orElse: () => members.first,
-        );
-      }
-      _updateSelectedMemberStatus();
-    } else {
-      final regsResult = await _eventRepository.getAccountRegistrations();
-      regsResult.when(success: (r) => _allRegistrations = r, failure: (_) {});
-
-      final membersResult = await _getFamilyMembersUseCase();
-      List<FamilyMember> members = [];
-      membersResult.when(success: (m) => members = m, failure: (_) {});
-      if (members.length > 1) {
-        _showFamilyFeatures = true;
-        _familyMembers = members;
-        _selectedMember ??= members.firstWhere(
-          (m) => m.isPrimary,
-          orElse: () => members.first,
-        );
-        _updateSelectedMemberStatus();
-      }
-    }
     notifyListeners();
   }
 
-  void _updateSelectedMemberStatus() {
-    if (_event == null) return;
-    final member = _selectedMember;
-
-    if (!_showFamilyFeatures || member == null) {
-      _isRegistered = _event!.isRegistered;
-      _isCheckedIn = false;
-      notifyListeners();
-      return;
-    }
-
-    final matchId = member.id;
-    final reg = _allRegistrations.firstWhere(
-      (r) =>
-          r.eventId == _event!.id &&
-          ((member.isPrimary && r.user != null) ||
-              r.user?.id.toString() == matchId.toString()),
-      orElse: () => const EventParticipant(id: -1, eventId: ''),
-    );
-
-    if (reg.id != -1) {
-      _isRegistered = true;
-      _isCheckedIn = reg.hasCheckedIn;
-    } else {
-      _isRegistered = member.isPrimary ? _event!.isRegistered : false;
-      _isCheckedIn = false;
-    }
+  void setSelectedChildId(String? childId) {
+    _selectedChildId = childId;
     notifyListeners();
-  }
-
-  void selectMember(FamilyMember member) {
-    _selectedMember = member;
-    _updateSelectedMemberStatus();
   }
 
   void setActionLoading(bool loading) {
@@ -186,8 +106,7 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
     _isActionLoading = true;
     notifyListeners();
 
-    final childId = _selectedMember?.isPrimary == true ? null : _selectedMember?.id;
-    final result = await _registerUseCase(_event!.id, childId: childId);
+    final result = await _registerUseCase(_event!.id, childId: _selectedChildId);
 
     RegistrationResult? regResult;
     result.when(
@@ -202,7 +121,7 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
     );
 
     if (regResult != null) {
-      await _refreshRegistrations();
+      _isRegistered = regResult!.isRegistered;
     }
     _isActionLoading = false;
     notifyListeners();
@@ -214,11 +133,12 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
     _isActionLoading = true;
     notifyListeners();
 
-    final childId = _selectedMember?.isPrimary == true ? null : _selectedMember?.id;
-    final result = await _withdrawUseCase(_event!.id, childId: childId);
+    final result = await _withdrawUseCase(_event!.id, childId: _selectedChildId);
 
     final success = result.isSuccess;
-    if (success) await _refreshRegistrations();
+    if (success) {
+      _isRegistered = false;
+    }
     _isActionLoading = false;
     notifyListeners();
     return success;
@@ -229,25 +149,15 @@ class EventDetailViewModel extends BaseViewModel with Translatable {
     _isActionLoading = true;
     notifyListeners();
 
-    final childId = _selectedMember?.isPrimary == true ? null : _selectedMember?.id;
-    final result = await _checkInUseCase(_event!.id, childId: childId);
+    final result = await _checkInUseCase(_event!.id, childId: _selectedChildId);
 
     final success = result.isSuccess;
-    if (success) await _refreshRegistrations();
+    if (success) {
+      _isCheckedIn = true;
+    }
     _isActionLoading = false;
     notifyListeners();
     return success;
-  }
-
-  Future<void> _refreshRegistrations() async {
-    final regsResult = await _eventRepository.getAccountRegistrations();
-    regsResult.when(
-      success: (r) {
-        _allRegistrations = r;
-        _updateSelectedMemberStatus();
-      },
-      failure: (_) {},
-    );
   }
 
   void _translateEvent(Event event) {

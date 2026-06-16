@@ -104,6 +104,7 @@ class LoginViewModel extends ChangeNotifier {
     final user = session.user;
 
     return {
+      'isExistingUser': true,
       'firstName': user?.firstName ?? '',
       'lastName': user?.lastName ?? '',
       'email': user?.email ?? identifierController.text.trim(),

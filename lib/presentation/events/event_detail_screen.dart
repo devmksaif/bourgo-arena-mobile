@@ -38,8 +38,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       withdrawUseCase: locator(),
       checkInUseCase: locator(),
       userRepository: locator(),
-      getFamilyMembersUseCase: locator(),
-      eventRepository: locator(),
     );
     _viewModel.initialize(widget.eventId, widget.event);
   }
@@ -55,14 +53,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
     final theme = Theme.of(context);
     final event = _viewModel.event!;
-    final memberName = _viewModel.selectedMember?.name ??
-        AppLocalizations.of(context)!.planDetailMyself;
 
     final confirmed = await ConfirmActionModal.show(
       context: context,
       icon: Symbols.emoji_events,
-      title:
-          AppLocalizations.of(context)!.eventsDetailRegisterTitleFor(memberName),
+      title: AppLocalizations.of(context)!.eventsDetailRegisterTitle,
       content: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Column(
@@ -117,8 +112,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (_viewModel.event == null || !ensureAuthenticated(context)) return;
 
     final event = _viewModel.event!;
-    final memberName = _viewModel.selectedMember?.name ??
-        AppLocalizations.of(context)!.planDetailMyself;
 
     final confirmed = await ConfirmActionModal.show(
       context: context,
@@ -126,7 +119,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       title: AppLocalizations.of(context)!.eventsDetailWithdrawTitle,
       message:
           AppLocalizations.of(context)!.eventsDetailWithdrawPrompt(
-            memberName,
+            AppLocalizations.of(context)!.planDetailMyself,
             event.name != null
                 ? _viewModel.tr(event.name!)
                 : AppLocalizations.of(context)!.eventsDetailThisEvent,
@@ -342,7 +335,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         const SizedBox(height: 20),
         _participantsProgress(theme, event),
         const SizedBox(height: 20),
-        if (_viewModel.showFamilyFeatures && _viewModel.familyMembers.isNotEmpty) ...[
+        if (_viewModel.showFamilyFeatures) ...[
           _buildForWhom(theme, appColors),
           const SizedBox(height: 20),
         ],
@@ -370,9 +363,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   Widget _buildForWhom(ThemeData theme, AppColors appColors) {
-    final memberName = _viewModel.selectedMember?.name ??
-        AppLocalizations.of(context)!.planDetailMyself;
-    final isPrimary = _viewModel.selectedMember?.isPrimary ?? true;
+    final isSelf = _viewModel.selectedChildId == null;
 
     return Container(
       decoration: BoxDecoration(
@@ -389,11 +380,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             await context.push('/add-child');
             return;
           }
-          final member = _viewModel.familyMembers.firstWhere(
-            (m) => (childId == null && m.isPrimary) || (childId != null && m.id == childId),
-            orElse: () => _viewModel.familyMembers.first,
-          );
-          _viewModel.selectMember(member);
+          _viewModel.setSelectedChildId(childId);
         },
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -403,7 +390,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 radius: 20,
                 backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
                 child: Icon(
-                  isPrimary ? Symbols.person : Symbols.child_care,
+                  isSelf ? Symbols.person : Symbols.child_care,
                   size: 20,
                   color: theme.colorScheme.primary,
                 ),
@@ -422,7 +409,12 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(memberName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      isSelf
+                          ? AppLocalizations.of(context)!.planDetailMyself
+                          : AppLocalizations.of(context)!.planDetailChild,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ],
                 ),
               ),

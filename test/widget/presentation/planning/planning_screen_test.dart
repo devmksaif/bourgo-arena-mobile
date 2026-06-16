@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/get_member_tier_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/user/get_user_profile_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/subscription/get_active_subscriptions_use_case.dart';
@@ -23,9 +22,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockGetCoursesUseCase extends Mock implements GetCoursesUseCase {}
-
-class MockGetFamilyMembersUseCase extends Mock
-    implements GetFamilyMembersUseCase {}
 
 class MockGetMemberTierUseCase extends Mock implements GetMemberTierUseCase {}
 
@@ -48,7 +44,6 @@ class MockGoRouter extends Mock implements GoRouter {}
 
 void main() {
   late MockGetCoursesUseCase mockGetCoursesUseCase;
-  late MockGetFamilyMembersUseCase mockGetFamilyMembersUseCase;
   late MockGetMemberTierUseCase mockGetMemberTierUseCase;
   late MockGetUserProfileUseCase mockGetUserProfileUseCase;
   late MockGetActiveSubscriptionsUseCase mockGetActiveSubscriptionsUseCase;
@@ -68,7 +63,6 @@ void main() {
 
   setUp(() {
     mockGetCoursesUseCase = MockGetCoursesUseCase();
-    mockGetFamilyMembersUseCase = MockGetFamilyMembersUseCase();
     mockGetMemberTierUseCase = MockGetMemberTierUseCase();
     mockGetUserProfileUseCase = MockGetUserProfileUseCase();
     mockGetActiveSubscriptionsUseCase = MockGetActiveSubscriptionsUseCase();
@@ -80,9 +74,6 @@ void main() {
 
     locator.allowReassignment = true;
     locator.registerFactory<GetCoursesUseCase>(() => mockGetCoursesUseCase);
-    locator.registerFactory<GetFamilyMembersUseCase>(
-      () => mockGetFamilyMembersUseCase,
-    );
     locator.registerFactory<GetMemberTierUseCase>(
       () => mockGetMemberTierUseCase,
     );
@@ -104,9 +95,6 @@ void main() {
     when(() => mockAuthStateNotifier.isAuthenticated).thenReturn(true);
     when(
       () => mockGetCoursesUseCase.call(),
-    ).thenAnswer((_) async => const Success([]));
-    when(
-      () => mockGetFamilyMembersUseCase.call(),
     ).thenAnswer((_) async => const Success([]));
     when(() => mockGetActiveSubscriptionsUseCase.execute()).thenAnswer(
       (_) async => Result.failure(

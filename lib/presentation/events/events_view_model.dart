@@ -2,10 +2,8 @@ import 'dart:developer' as developer;
 
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
-import 'package:bourgo_arena_mobile/domain/entities/family_member.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 import 'package:flutter/material.dart';
 
@@ -15,7 +13,6 @@ class EventsViewModel extends ChangeNotifier {
   final GetEventsUseCase _getEventsUseCase;
   final RegisterForEventUseCase _registerForEventUseCase;
   final UserRepository _userRepository;
-  final GetFamilyMembersUseCase _getFamilyMembersUseCase;
 
   List<Event> _events = [];
   EventsLoadState _state = EventsLoadState.idle;
@@ -26,18 +23,15 @@ class EventsViewModel extends ChangeNotifier {
   bool _hasMore = true;
   String? _selectedSportType;
   bool _showFamilyFeatures = false;
-  List<FamilyMember> _familyMembers = [];
-  FamilyMember? _selectedMember;
+  String? _selectedChildId;
 
   EventsViewModel({
     required GetEventsUseCase getEventsUseCase,
     required RegisterForEventUseCase registerForEventUseCase,
     required UserRepository userRepository,
-    required GetFamilyMembersUseCase getFamilyMembersUseCase,
   }) : _getEventsUseCase = getEventsUseCase,
        _registerForEventUseCase = registerForEventUseCase,
-       _userRepository = userRepository,
-       _getFamilyMembersUseCase = getFamilyMembersUseCase {
+       _userRepository = userRepository {
     if (locator<AuthStateNotifier>().isAuthenticated) {
       loadEvents();
       _loadFamilyContext();
@@ -53,11 +47,10 @@ class EventsViewModel extends ChangeNotifier {
   bool get hasMore => _hasMore;
   String? get selectedSportType => _selectedSportType;
   bool get showFamilyFeatures => _showFamilyFeatures;
-  List<FamilyMember> get familyMembers => _familyMembers;
-  FamilyMember? get selectedMember => _selectedMember;
+  String? get selectedChildId => _selectedChildId;
 
-  void selectMember(FamilyMember member) {
-    _selectedMember = member;
+  void setSelectedChildId(String? childId) {
+    _selectedChildId = childId;
     notifyListeners();
   }
 
@@ -126,34 +119,16 @@ class EventsViewModel extends ChangeNotifier {
 
   Future<void> _loadFamilyContext() async {
     final userResult = await _userRepository.getUserProfile();
-    bool familyEnabled = false;
     userResult.when(
       success: (user) {
         final prefs = user.preferences ?? {};
-        familyEnabled =
+        _showFamilyFeatures =
             (prefs['app']?['family_enabled'] as bool? ?? false) ||
-                user.isParentAccount ||
-                user.children.isNotEmpty;
+            user.isParentAccount ||
+            user.children.isNotEmpty;
       },
-      failure: (_) {},
+      failure: (_) => _showFamilyFeatures = false,
     );
-
-    if (familyEnabled) {
-      final membersResult = await _getFamilyMembersUseCase();
-      membersResult.when(
-        success: (members) {
-          _familyMembers = members;
-          if (members.isNotEmpty) {
-            _selectedMember ??= members.firstWhere(
-              (m) => m.isPrimary,
-              orElse: () => members.first,
-            );
-          }
-        },
-        failure: (_) => _familyMembers = [],
-      );
-      _showFamilyFeatures = true;
-    }
     notifyListeners();
   }
 

@@ -3,7 +3,6 @@ import 'package:bourgo_arena_mobile/data/api/api_client.dart';
 import 'package:bourgo_arena_mobile/data/repositories/api_family_repository.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
 import 'package:bourgo_arena_mobile/domain/entities/child_profile.dart';
-import 'package:bourgo_arena_mobile/domain/entities/family_member_profile.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
@@ -184,52 +183,6 @@ void main() {
           },
         ),
       ).called(1);
-    });
-
-    group('getFamilyMembers', () {
-      final tMemberJson = {
-        'id': '10',
-        'name': 'Sara Ben Ali',
-        'relation': 'spouse',
-        'birth_date': '1997-08-22',
-        'initials': 'SB',
-        'avatar_url': null,
-        'created_at': '2026-02-10T08:00:00.000000Z',
-      };
-
-      test('returns list of FamilyMemberProfile on 200', () async {
-        when(
-          () => apiClient.get(
-            '/family/members',
-            fullResponse: any(named: 'fullResponse'),
-          ),
-        ).thenAnswer(
-          (_) async => {
-            'data': [tMemberJson],
-          },
-        );
-
-        final result = await repository.getFamilyMembers();
-
-        expect(result, isA<Success<List<FamilyMemberProfile>, Failure>>());
-        final data =
-            (result as Success<List<FamilyMemberProfile>, Failure>).data;
-        expect(data, hasLength(1));
-        expect(data.first.name, 'Sara Ben Ali');
-        expect(data.first.relation, 'spouse');
-      });
-
-      test('returns empty list when not authenticated', () async {
-        when(() => apiClient.hasToken).thenReturn(false);
-
-        final result = await repository.getFamilyMembers();
-
-        expect(result, isA<Success<List<FamilyMemberProfile>, Failure>>());
-        expect(
-          (result as Success<List<FamilyMemberProfile>, Failure>).data,
-          isEmpty,
-        );
-      });
     });
   });
 }

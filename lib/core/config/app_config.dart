@@ -13,6 +13,13 @@ class AppConfig {
   /// The base URL for the API.
   static String get baseUrl => _rawBaseUrl;
 
+  /// The base URL for serving uploaded files (avatars, etc.).
+  /// Derived from the API base URL by stripping the path.
+  static String get storageBaseUrl {
+    final uri = Uri.parse(_rawBaseUrl);
+    return uri.origin;
+  }
+
   /// The timeout for API requests in milliseconds.
   /// Configured via --dart-define=API_TIMEOUT=...
   static const int apiTimeout = int.fromEnvironment(

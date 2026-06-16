@@ -19,6 +19,7 @@ void main() {
   setUp(() {
     apiClient = MockApiClient();
     when(() => apiClient.hasToken).thenReturn(true);
+    when(() => apiClient.invalidateCacheForPath(any())).thenAnswer((_) async {});
     repository = ApiUserRepository(apiClient);
   });
 
@@ -30,6 +31,8 @@ void main() {
           () => apiClient.get(
             '/member/profile',
             fullResponse: any(named: 'fullResponse'),
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
           ),
         ).thenAnswer((_) async => testUserJson(children: [childJson]));
 
@@ -45,6 +48,8 @@ void main() {
           () => apiClient.get(
             '/member/profile',
             fullResponse: any(named: 'fullResponse'),
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
           ),
         ).thenThrow(const AuthException('API Error: 401 unauthorized'));
 
@@ -62,6 +67,8 @@ void main() {
           () => apiClient.get(
             '/member/profile',
             fullResponse: any(named: 'fullResponse'),
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
           ),
         ).thenThrow(const NetworkException('offline'));
 
@@ -79,6 +86,8 @@ void main() {
           () => apiClient.get(
             '/member/profile',
             fullResponse: any(named: 'fullResponse'),
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
           ),
         ).thenThrow(const ServerException('API Error: 500 server error'));
 
@@ -100,7 +109,17 @@ void main() {
           children: [testChildEntity(id: 'child-1', firstName: 'Mia')],
         );
 
-        when(() => apiClient.put('/member/profile', any())).thenAnswer(
+        when(
+          () => apiClient.put(
+            '/member/profile',
+            any(),
+            fullResponse: any(named: 'fullResponse'),
+            skipAuthError: any(named: 'skipAuthError'),
+            includeAuth: any(named: 'includeAuth'),
+            useSanctumOnly: any(named: 'useSanctumOnly'),
+            authToken: any(named: 'authToken'),
+          ),
+        ).thenAnswer(
           (_) async => testUserJson(
             name: 'Jamie Rivera',
             children: [testChildJson(id: 'child-1', firstName: 'Mia')],

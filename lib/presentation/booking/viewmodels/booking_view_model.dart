@@ -3,18 +3,15 @@ import 'package:bourgo_arena_mobile/core/di/locator.dart';
 import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/utils/result.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
-import 'package:bourgo_arena_mobile/domain/entities/family_member.dart';
 import 'package:bourgo_arena_mobile/domain/entities/member_tier.dart';
 import 'package:bourgo_arena_mobile/domain/entities/time_slot.dart';
 import 'package:bourgo_arena_mobile/domain/entities/reservation.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_activities_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/activity/get_time_slots_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/booking/cancel_booking_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/check_availability_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/get_user_bookings_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/booking/make_reservation_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/core/failure.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/get_child_reservations_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/get_member_tier_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/project_points_use_case.dart';
@@ -29,8 +26,6 @@ class BookingViewModel extends BaseViewModel {
   final GetUserBookingsUseCase _getUserBookingsUseCase;
   final CheckAvailabilityUseCase _checkAvailabilityUseCase;
   final MakeReservationUseCase _makeReservationUseCase;
-  final CancelBookingUseCase _cancelBookingUseCase;
-  final GetFamilyMembersUseCase _getFamilyMembersUseCase;
   final GetUserProfileUseCase _getUserProfileUseCase;
   final GetContextualPriceUseCase _getContextualPriceUseCase;
   final GetMemberTierUseCase _getMemberTierUseCase;
@@ -46,9 +41,8 @@ class BookingViewModel extends BaseViewModel {
   List<Activity> _activities = [];
   List<TimeSlot> _availableSlots = [];
   List<Reservation> _userBookings = [];
-  List<FamilyMember> _familyMembers = [];
-  FamilyMember? _selectedMember;
-  bool _isFamilyAccount = false;
+  bool _showFamilyFeatures = false;
+  String? _selectedChildId;
   MemberTier _memberTier = MemberTier.public;
 
   double? _contextualPrice;
@@ -64,6 +58,7 @@ class BookingViewModel extends BaseViewModel {
   String? _availabilityErrorMessage;
   final Set<String> _unavailableSlotIds = {};
   int _slotCheckGeneration = 0;
+  bool _familyContextLoaded = false;
 
   /// Creates a new [BookingViewModel] instance.
   BookingViewModel({
@@ -72,8 +67,6 @@ class BookingViewModel extends BaseViewModel {
     required GetUserBookingsUseCase getUserBookingsUseCase,
     required CheckAvailabilityUseCase checkAvailabilityUseCase,
     required MakeReservationUseCase makeReservationUseCase,
-    required CancelBookingUseCase cancelBookingUseCase,
-    required GetFamilyMembersUseCase getFamilyMembersUseCase,
     required GetUserProfileUseCase getUserProfileUseCase,
     required GetContextualPriceUseCase getContextualPriceUseCase,
     required GetMemberTierUseCase getMemberTierUseCase,
@@ -85,8 +78,6 @@ class BookingViewModel extends BaseViewModel {
        _getUserBookingsUseCase = getUserBookingsUseCase,
        _checkAvailabilityUseCase = checkAvailabilityUseCase,
        _makeReservationUseCase = makeReservationUseCase,
-       _cancelBookingUseCase = cancelBookingUseCase,
-       _getFamilyMembersUseCase = getFamilyMembersUseCase,
        _getUserProfileUseCase = getUserProfileUseCase,
        _getContextualPriceUseCase = getContextualPriceUseCase,
        _getMemberTierUseCase = getMemberTierUseCase,
@@ -99,18 +90,17 @@ class BookingViewModel extends BaseViewModel {
     _initializeFamilyContext();
   }
 
-  /// Current step in the booking flow (0-2).
-  int get currentStep => _currentStep;
-
-  int get totalSteps => _isFamilyAccount ? 5 : 4;
+  int get totalSteps => 4;
   int get paymentStepIndex => totalSteps - 1;
+
+  /// Current step in the booking flow (0-3).
+  int get currentStep => _currentStep;
 
   /// The activity selected for booking.
   Activity? get selectedActivity => _selectedActivity;
 
-  List<FamilyMember> get familyMembers => _familyMembers;
-  FamilyMember? get selectedMember => _selectedMember;
-  bool get isFamilyAccount => _isFamilyAccount;
+  bool get showFamilyFeatures => _showFamilyFeatures;
+  String? get selectedChildId => _selectedChildId;
 
   /// The date selected for booking.
   DateTime get selectedDate => _selectedDate;
@@ -131,9 +121,8 @@ class BookingViewModel extends BaseViewModel {
               r.activityId == activity.id &&
               r.date == dateStr &&
               r.activitySlotId != null &&
-              (_selectedMember == null ||
-                  r.memberId == _selectedMember!.id ||
-                  (_selectedMember!.isPrimary && r.memberId == null)),
+              (_selectedChildId == null ||
+                  r.memberId == _selectedChildId),
         )
         .map((r) => r.activitySlotId!)
         .toSet();
@@ -183,11 +172,7 @@ class BookingViewModel extends BaseViewModel {
   /// Moves to the next step in the flow.
   void nextStep() {
     if (_currentStep < totalSteps - 1) {
-      if (_currentStep == 0 && _isFamilyAccount && _selectedActivity != null) {
-        _currentStep = 2;
-      } else {
-        _currentStep++;
-      }
+      _currentStep++;
       notifyListeners();
     }
   }
@@ -195,20 +180,13 @@ class BookingViewModel extends BaseViewModel {
   /// Moves to the previous step in the flow.
   void previousStep() {
     if (_currentStep > 0) {
-      if (_currentStep == 2 && _isFamilyAccount && _selectedActivity != null) {
-        _currentStep = 0;
-      } else {
-        _currentStep--;
-      }
+      _currentStep--;
       notifyListeners();
     }
   }
 
   /// Whether the user can navigate back to a previous step.
   bool get canGoBack {
-    if (_isFamilyAccount) {
-      return _currentStep > 0;
-    }
     if (_selectedActivity != null) {
       return _currentStep > 1;
     }
@@ -218,13 +196,13 @@ class BookingViewModel extends BaseViewModel {
   /// Selects an [activity] and moves to the detail step.
   void selectActivity(Activity activity) {
     _selectedActivity = activity;
-    _currentStep = _isFamilyAccount ? 2 : 1;
+    _currentStep = 1;
     notifyListeners();
   }
 
   /// Confirms activity selection from detail view, loads slots and moves forward.
   void confirmActivitySelection() {
-    _currentStep = _isFamilyAccount ? 3 : 2;
+    _currentStep = 2;
     _loadSlots();
     _loadContextualPrice();
     notifyListeners();
@@ -244,12 +222,11 @@ class BookingViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void selectMember(FamilyMember member) {
-    _selectedMember = member;
+  void setSelectedChildId(String? childId) {
+    _selectedChildId = childId;
     _contextualPrice = null;
     _loadContextualPrice();
     loadUserBookings();
-    // If selecting member is the first step, allow moving forward.
     notifyListeners();
   }
 
@@ -265,9 +242,8 @@ class BookingViewModel extends BaseViewModel {
     clearError();
     notifyListeners();
 
-    final member = _selectedMember;
-    if (member != null && !member.isPrimary) {
-      final result = await _getChildReservationsUseCase(childId: member.id);
+    if (_selectedChildId != null) {
+      final result = await _getChildReservationsUseCase(childId: _selectedChildId!);
       result.when(
         success: (paginated) {
           _userBookings = paginated.data;
@@ -294,45 +270,15 @@ class BookingViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  /// Cancels an existing booking by its [id].
-  Future<void> cancelBooking(String id) async {
-    _isLoading = true;
-    clearError();
-    notifyListeners();
-
-    final result = await _cancelBookingUseCase(id);
-    result.when(
-      success: (_) {
-        loadUserBookings();
-      },
-      failure: (failure) {
-        if (failure.message.toLowerCase().contains('paid')) {
-          setErrorMessage('booking_already_paid');
-        } else {
-          setErrorMessage('booking_cancellation_failed');
-        }
-        developer.log('Error cancelling booking: ${failure.message}');
-      },
-    );
-
-    _isLoading = false;
-    notifyListeners();
-  }
-
   /// Creates a new reservation based on the current selection.
   /// Returns [true] if the reservation was created (with or without deposit),
   /// and populates [depositUrl] if the backend returned a 10% deposit payment.
   Future<bool> makeReservation() async {
     final activity = _selectedActivity;
     final slot = _selectedSlot;
-    final member = _selectedMember;
 
     if (activity == null || slot == null) {
       setErrorMessage('missing_selection');
-      return false;
-    }
-    if (_isFamilyAccount && member == null) {
-      setErrorMessage('missing_member');
       return false;
     }
 
@@ -368,7 +314,7 @@ class BookingViewModel extends BaseViewModel {
       activityId: activity.id,
       activitySlotId: slot.id,
       activityTitle: activity.category,
-      memberId: member?.id,
+      memberId: _selectedChildId,
       date: dateStr,
       time: slot.time,
       duration: activity.id == 'padel-1' ? '90 min' : '60 min',
@@ -519,12 +465,22 @@ class BookingViewModel extends BaseViewModel {
   }
 
   Future<void> _initializeFamilyContext() async {
+    if (_familyContextLoaded) return;
+    _familyContextLoaded = true;
+
     try {
+      if (_selectedActivity != null) {
+        _currentStep = 1;
+      } else {
+        _currentStep = 0;
+        _loadActivities();
+      }
+
       final userResult = await _getUserProfileUseCase();
       userResult.when(
         success: (user) {
           final prefs = user.preferences ?? {};
-          _isFamilyAccount =
+          _showFamilyFeatures =
               (prefs['app']?['family_enabled'] as bool? ?? false) ||
                   user.isParentAccount ||
                   user.children.isNotEmpty;
@@ -532,52 +488,21 @@ class BookingViewModel extends BaseViewModel {
             subscriptionLevel: user.subscriptionLevel,
           );
         },
-        failure: (_) => _isFamilyAccount = false,
+        failure: (_) => _showFamilyFeatures = false,
       );
-
-      final membersResult = await _getFamilyMembersUseCase();
-      membersResult.when(
-        success: (members) {
-          _familyMembers = members;
-          if (_familyMembers.isEmpty) {
-            _isFamilyAccount = false;
-          } else {
-            _selectedMember ??= members.isNotEmpty ? members.first : null;
-            if (_familyMembers.length > 1) {
-              _isFamilyAccount = true;
-            }
-          }
-        },
-        failure: (_) {
-          _familyMembers = [];
-          _isFamilyAccount = false;
-        },
-      );
-
-      if (_selectedActivity != null) {
-        _currentStep = _isFamilyAccount ? 0 : 1;
-      } else {
-        _currentStep = 0;
-        _loadActivities();
-      }
     } catch (_) {
-      _isFamilyAccount = false;
+      _showFamilyFeatures = false;
       _loadActivities();
     } finally {
-      if (_selectedMember != null) {
-        await loadUserBookings();
-      }
       notifyListeners();
     }
   }
 
   Future<void> _loadContextualPrice() async {
     final activity = _selectedActivity;
-    final member = _selectedMember;
     if (activity == null) return;
-    if (_isFamilyAccount && member == null) return;
 
-    final memberId = member?.id;
+    final memberId = _selectedChildId;
     if (memberId == null) return;
 
     _isPricingLoading = true;

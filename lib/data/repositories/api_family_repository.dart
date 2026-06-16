@@ -13,7 +13,6 @@ import 'package:bourgo_arena_mobile/data/models/child_booking_model.dart';
 import 'package:bourgo_arena_mobile/data/models/child_profile_model.dart';
 import 'package:bourgo_arena_mobile/data/models/completed_item_model.dart';
 import 'package:bourgo_arena_mobile/data/models/course_session_model.dart';
-import 'package:bourgo_arena_mobile/data/models/family_member_profile_model.dart';
 import 'package:bourgo_arena_mobile/data/models/reservation_model.dart';
 import 'package:bourgo_arena_mobile/data/models/schedule_item_model.dart';
 import 'package:bourgo_arena_mobile/data/models/subscription_model.dart';
@@ -23,7 +22,6 @@ import 'package:bourgo_arena_mobile/domain/entities/child_booking.dart';
 import 'package:bourgo_arena_mobile/domain/entities/child_profile.dart';
 import 'package:bourgo_arena_mobile/domain/entities/completed_item.dart';
 import 'package:bourgo_arena_mobile/domain/entities/course.dart';
-import 'package:bourgo_arena_mobile/domain/entities/family_member_profile.dart';
 import 'package:bourgo_arena_mobile/domain/entities/reservation.dart';
 import 'package:bourgo_arena_mobile/domain/entities/schedule_item.dart';
 import 'package:bourgo_arena_mobile/domain/entities/subscription.dart';
@@ -162,27 +160,6 @@ class ApiFamilyRepository implements FamilyRepository {
       await _apiClient.delete('/family/children/$id');
       unawaited(_apiClient.invalidateCacheForPath('/family/children'));
       return Result.success(null);
-    });
-  }
-
-  @override
-  Future<Result<List<FamilyMemberProfile>, Failure>> getFamilyMembers() {
-    if (!_apiClient.hasToken) {
-      return Future.value(const Success([]));
-    }
-    return executeApiCall(() async {
-      final response =
-          await _apiClient.get('/family/members', fullResponse: true)
-              as Map<String, dynamic>;
-      final data = response['data'] as List<dynamic>? ?? [];
-      final entities = data
-          .map(
-            (json) => FamilyMemberProfileModel.fromJson(
-              json as Map<String, dynamic>,
-            ).toEntity(),
-          )
-          .toList();
-      return Result.success(entities);
     });
   }
 

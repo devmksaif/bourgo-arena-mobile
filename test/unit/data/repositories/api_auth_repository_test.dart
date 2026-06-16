@@ -34,6 +34,7 @@ void main() {
   setUp(() {
     apiClient = MockApiClient();
     when(() => apiClient.hasToken).thenReturn(true);
+    when(() => apiClient.clearCache()).thenAnswer((_) async {});
     sessionRepository = MockSessionRepository();
     deviceIdentityStorage = MockDeviceIdentityStorage();
     deviceRegistrationRepo = MockDeviceRegistrationRepository();
@@ -157,6 +158,8 @@ void main() {
             '/member/profile',
             fullResponse: false,
             skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
           ),
         ).thenAnswer((_) async => userJson);
         when(
@@ -202,6 +205,8 @@ void main() {
             '/member/profile',
             fullResponse: false,
             skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
           ),
         ).called(1);
         await eventExpectation;
@@ -223,6 +228,8 @@ void main() {
             '/member/profile',
             fullResponse: false,
             skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
           ),
         ).thenAnswer((_) async => userJson);
         when(
@@ -277,6 +284,8 @@ void main() {
               '/member/profile',
               fullResponse: false,
               skipAuthError: true,
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
             ),
           ).thenAnswer((_) async => fullProfileJson);
           when(
@@ -315,6 +324,8 @@ void main() {
               '/member/profile',
               fullResponse: false,
               skipAuthError: true,
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
             ),
           ).called(1);
           await eventExpectation;
@@ -344,7 +355,11 @@ void main() {
               'password': 'secret123',
             }),
           ).called(1);
-          verifyNever(() => apiClient.get('/member/profile'));
+          verifyNever(() => apiClient.get(
+          '/member/profile',
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ));
           verify(() => apiClient.setToken(null)).called(1);
           verifyNever(() => sessionRepository.saveAuthToken(any()));
         },
@@ -402,6 +417,8 @@ void main() {
               '/member/profile',
               fullResponse: false,
               skipAuthError: true,
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
             ),
           ).thenThrow(const ServerException('Forbidden: 403'));
 
@@ -440,6 +457,8 @@ void main() {
               '/member/profile',
               fullResponse: false,
               skipAuthError: true,
+            cachePolicy: any(named: 'cachePolicy'),
+            maxStale: any(named: 'maxStale'),
             ),
           ).called(1);
           await eventExpectation;
@@ -553,11 +572,11 @@ void main() {
             'name': 'Alex Morgan',
             'email': 'alex@example.com',
             'phone': '+15550000000',
-            'gender': 'male',
-            'date_of_birth': '1990-01-01',
             'password': 'secret123',
             'password_confirmation': 'secret123',
-            'is_parent_account': false,
+            'date_of_birth': '1990-01-01',
+            'gender': 'male',
+            'is_family_account': false,
           }),
         ).called(1);
       });
@@ -963,7 +982,12 @@ void main() {
         final userJson = testUserJson(email: identifier);
 
         when(
-          () => apiClient.get('/member/profile', skipAuthError: true),
+          () => apiClient.get(
+          '/member/profile',
+          skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenAnswer((_) async => userJson);
         when(
           () => apiClient.post('/auth/delete-account', any()),
@@ -982,7 +1006,12 @@ void main() {
 
         expect(result, isA<Success<void, Failure>>());
         verify(
-          () => apiClient.get('/member/profile', skipAuthError: true),
+          () => apiClient.get(
+          '/member/profile',
+          skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).called(1);
         verify(
           () => apiClient.post('/auth/delete-account', {
@@ -1016,7 +1045,11 @@ void main() {
         final expectedUser = testUserEntity();
 
         when(
-          () => apiClient.get('/member/profile'),
+          () => apiClient.get(
+          '/member/profile',
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenAnswer((_) async => userJson);
 
         final eventExpectation = expectLater(
@@ -1037,13 +1070,21 @@ void main() {
           (result as Success<AuthSession, Failure>).data.user?.id,
           expectedUser.id,
         );
-        verify(() => apiClient.get('/member/profile')).called(1);
+        verify(() => apiClient.get(
+          '/member/profile',
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        )).called(1);
         await eventExpectation;
       });
 
       test('returns Failure(AuthFailure) on 401 and clears session', () async {
         when(
-          () => apiClient.get('/member/profile'),
+          () => apiClient.get(
+          '/member/profile',
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenThrow(const AuthException('401'));
         when(
           () => sessionRepository.clearSession(),
@@ -1216,7 +1257,12 @@ void main() {
         );
 
         when(
-          () => apiClient.get('/user/verification-status', skipAuthError: true),
+          () => apiClient.get(
+          '/user/verification-status',
+          skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenAnswer((_) async => verificationStatusJson);
 
         final result = await repository.getVerificationStatus();
@@ -1227,13 +1273,23 @@ void main() {
         expect(status.phoneVerified, isFalse);
         expect(status.email, 'alex@example.com');
         verify(
-          () => apiClient.get('/user/verification-status', skipAuthError: true),
+          () => apiClient.get(
+          '/user/verification-status',
+          skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).called(1);
       });
 
       test('returns failure on server error', () async {
         when(
-          () => apiClient.get('/user/verification-status', skipAuthError: true),
+          () => apiClient.get(
+          '/user/verification-status',
+          skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenThrow(const ServerException('Server error'));
 
         final result = await repository.getVerificationStatus();
@@ -1247,7 +1303,12 @@ void main() {
 
       test('returns failure on network error', () async {
         when(
-          () => apiClient.get('/user/verification-status', skipAuthError: true),
+          () => apiClient.get(
+          '/user/verification-status',
+          skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenThrow(const NetworkException('Connection error'));
 
         final result = await repository.getVerificationStatus();
@@ -1267,7 +1328,12 @@ void main() {
         );
 
         when(
-          () => apiClient.get('/user/verification-status', skipAuthError: true),
+          () => apiClient.get(
+          '/user/verification-status',
+          skipAuthError: true,
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenAnswer((_) async => verificationStatusJson);
 
         final result = await repository.getVerificationStatus();
@@ -1425,7 +1491,11 @@ void main() {
           () => sessionRepository.saveAuthToken(token),
         ).thenAnswer((_) async => const Success<void, Failure>(null));
         when(
-          () => apiClient.get('/member/profile'),
+          () => apiClient.get(
+          '/member/profile',
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenAnswer((_) async => testUserJson());
 
         final eventExpectation = expectLater(
@@ -1518,7 +1588,11 @@ void main() {
           () => sessionRepository.saveAuthToken(token),
         ).thenAnswer((_) async => const Success<void, Failure>(null));
         when(
-          () => apiClient.get('/member/profile'),
+          () => apiClient.get(
+          '/member/profile',
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
         ).thenAnswer((_) async => testUserJson());
 
         await repository.verifyPhone('+15550000000', '123456');
@@ -1546,7 +1620,11 @@ void main() {
             () => sessionRepository.saveAuthToken('token'),
           ).thenAnswer((_) async => const Success<void, Failure>(null));
           when(
-            () => apiClient.get('/member/profile'),
+            () => apiClient.get(
+          '/member/profile',
+          cachePolicy: any(named: 'cachePolicy'),
+          maxStale: any(named: 'maxStale'),
+        ),
           ).thenAnswer((_) async => testUserJson());
 
           final result = await repository.verifyPhone(phone, '123456');

@@ -5,7 +5,6 @@ import 'package:bourgo_arena_mobile/domain/entities/subscription.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_courses_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/get_course_sessions_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/course/enroll_in_course_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/loyalty/get_member_tier_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/user/get_user_profile_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/subscription/get_active_subscriptions_use_case.dart';
@@ -21,9 +20,6 @@ class MockGetCoursesUseCase extends Mock implements GetCoursesUseCase {}
 
 class MockGetCourseSessionsUseCase extends Mock
     implements GetCourseSessionsUseCase {}
-
-class MockGetFamilyMembersUseCase extends Mock
-    implements GetFamilyMembersUseCase {}
 
 class MockGetMemberTierUseCase extends Mock implements GetMemberTierUseCase {}
 
@@ -43,7 +39,6 @@ void main() {
   late PlanningViewModel viewModel;
   late MockGetCoursesUseCase mockGetCourses;
   late MockGetCourseSessionsUseCase mockGetCourseSessions;
-  late MockGetFamilyMembersUseCase mockGetFamilyMembers;
   late MockGetMemberTierUseCase mockGetMemberTier;
   late MockGetUserProfileUseCase mockGetUserProfile;
   late MockAuthStateNotifier mockAuthStateNotifier;
@@ -54,7 +49,6 @@ void main() {
   setUp(() {
     mockGetCourses = MockGetCoursesUseCase();
     mockGetCourseSessions = MockGetCourseSessionsUseCase();
-    mockGetFamilyMembers = MockGetFamilyMembersUseCase();
     mockGetMemberTier = MockGetMemberTierUseCase();
     mockGetUserProfile = MockGetUserProfileUseCase();
     mockAuthStateNotifier = MockAuthStateNotifier();
@@ -66,9 +60,6 @@ void main() {
 
     when(
       () => mockGetCourses.call(),
-    ).thenAnswer((_) async => Result.success([]));
-    when(
-      () => mockGetFamilyMembers.call(),
     ).thenAnswer((_) async => Result.success([]));
     when(() => mockGetUserProfile.call()).thenAnswer(
       (_) async => Result.failure(
@@ -85,7 +76,6 @@ void main() {
     viewModel = PlanningViewModel(
       getCoursesUseCase: mockGetCourses,
       getCourseSessionsUseCase: mockGetCourseSessions,
-      getFamilyMembersUseCase: mockGetFamilyMembers,
       getMemberTierUseCase: mockGetMemberTier,
       getUserProfileUseCase: mockGetUserProfile,
       authStateNotifier: mockAuthStateNotifier,

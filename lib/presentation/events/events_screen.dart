@@ -6,7 +6,6 @@ import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/domain/entities/event.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/user_repository.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/event/event_use_cases.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/filter_pill.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/guest_auth_state.dart';
@@ -39,7 +38,6 @@ class _EventsScreenState extends State<EventsScreen> {
       getEventsUseCase: locator<GetEventsUseCase>(),
       registerForEventUseCase: locator<RegisterForEventUseCase>(),
       userRepository: locator<UserRepository>(),
-      getFamilyMembersUseCase: locator<GetFamilyMembersUseCase>(),
     );
     _scrollController.addListener(_onScroll);
   }

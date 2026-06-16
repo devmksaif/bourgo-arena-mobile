@@ -6,7 +6,6 @@ import 'package:bourgo_arena_mobile/core/constants/app_constants.dart';
 import 'package:bourgo_arena_mobile/core/theme/bourgo_theme.dart';
 import 'package:bourgo_arena_mobile/domain/entities/activity.dart';
 import 'package:bourgo_arena_mobile/domain/entities/time_slot.dart';
-import 'package:bourgo_arena_mobile/domain/entities/family_member.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
 import 'package:bourgo_arena_mobile/presentation/booking/booking_flow_screen.dart';
 import 'package:bourgo_arena_mobile/presentation/booking/viewmodels/booking_view_model.dart';
@@ -59,7 +58,6 @@ void main() {
 
     // Default mock behaviors
     when(() => mockViewModel.isLoading).thenReturn(false);
-    when(() => mockViewModel.isFamilyAccount).thenReturn(false);
     when(() => mockViewModel.errorMessage).thenReturn(null);
     when(() => mockViewModel.activities).thenReturn([testActivity]);
     when(() => mockViewModel.availableSlots).thenReturn([testSlot]);
@@ -76,8 +74,6 @@ void main() {
     when(() => mockViewModel.reservedSlotIds).thenReturn(<String>{});
     when(() => mockViewModel.requiresDeposit).thenReturn(false);
     when(() => mockViewModel.depositAmount).thenReturn(0.0);
-    when(() => mockViewModel.selectedMember).thenReturn(null);
-    when(() => mockViewModel.familyMembers).thenReturn(const <FamilyMember>[]);
     when(() => mockViewModel.unavailableSlotIds).thenReturn(<String>{});
 
     when(() => mockViewModel.addListener(any())).thenAnswer((invocation) {

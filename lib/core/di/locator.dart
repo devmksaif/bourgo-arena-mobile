@@ -54,7 +54,6 @@ import 'package:bourgo_arena_mobile/domain/repositories/service_repository.dart'
 import 'package:bourgo_arena_mobile/domain/usecases/family/add_child_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/update_child_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/get_children_use_case.dart';
-import 'package:bourgo_arena_mobile/domain/usecases/family/get_family_members_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/remove_child_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/disable_family_feature_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/family/enable_family_feature_use_case.dart';
@@ -392,9 +391,6 @@ Future<void> initLocator() async {
   locator.registerLazySingleton(() => GetUserProfileUseCase(locator()));
   locator.registerLazySingleton(() => UpdateUserProfileUseCase(locator()));
   locator.registerLazySingleton(() => GetChildrenUseCase(locator()));
-  locator.registerLazySingleton(
-    () => GetFamilyMembersUseCase(locator<FamilyRepository>()),
-  );
   locator.registerLazySingleton(() => AddChildUseCase(locator()));
   locator.registerLazySingleton(() => UpdateChildUseCase(locator()));
   locator.registerLazySingleton(() => RemoveChildUseCase(locator()));

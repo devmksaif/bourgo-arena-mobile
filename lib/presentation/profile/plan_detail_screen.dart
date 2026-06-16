@@ -8,7 +8,6 @@ import 'package:bourgo_arena_mobile/presentation/common/widgets/sub_screen_app_b
 import 'package:bourgo_arena_mobile/presentation/common/widgets/child_selector_sheet.dart';
 import 'package:bourgo_arena_mobile/presentation/common/widgets/image_carousel.dart';
 import 'package:bourgo_arena_mobile/presentation/profile/plan_detail_view_model.dart';
-import 'package:bourgo_arena_mobile/presentation/profile/widgets/for_whom_selector.dart';
 import 'package:bourgo_arena_mobile/presentation/profile/widgets/plan_detail_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -244,15 +243,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                             .animate(delay: 350.ms).fade(duration: 400.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
                       const SizedBox(height: 40),
                       if (_viewModel.showFamilyFeatures) ...[
-                        ForWhomSelector(
-                          selectedChildId: _viewModel.selectedChildId,
-                          onTap: () async {
-                            final childId = await showChildSelectorSheet(context);
-                            if (childId != _viewModel.selectedChildId) {
-                              _viewModel.setSelectedChildId(childId);
-                            }
-                          },
-                        ),
+                        _buildForWhom(context, theme),
                         const SizedBox(height: 24),
                       ],
                     ],
@@ -318,6 +309,60 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildForWhom(BuildContext context, ThemeData theme) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () async {
+        final childId = await showChildSelectorSheet(context);
+        if (!context.mounted) return;
+        if (childId == kAddChildSentinel) {
+          await context.push('/add-child');
+          return;
+        }
+        if (childId != _viewModel.selectedChildId) {
+          _viewModel.setSelectedChildId(childId);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: theme.colorScheme.outline.withValues(alpha: 0.12),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              _viewModel.selectedChildId == null
+                  ? Symbols.person
+                  : Symbols.group,
+              size: 20,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                _viewModel.selectedChildId == null
+                    ? AppLocalizations.of(context)!.meLabel
+                    : AppLocalizations.of(context)!.childSelectorTitle,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Icon(
+              Symbols.chevron_right,
+              size: 20,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
   }
