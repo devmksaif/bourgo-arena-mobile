@@ -76,6 +76,7 @@
   "authEmailLabelHint": "Entrez votre e-mail",
   "authPhoneLabel": "Téléphone",
   "authPhoneHint": "Entrez votre numéro",
+  "authPhoneInvalid": "Veuillez saisir un numéro de téléphone tunisien valide (+216XXXXXXXX).",
   "authPasswordCreateHint": "Créez un mot de passe",
   "authPasswordMinLength": "Min 6 caractères",
   "authForgotPasswordTitle": "Mot de passe oublié",

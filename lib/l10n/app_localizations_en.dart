@@ -231,6 +231,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPhoneHint => 'Enter your number';
 
   @override
+  String get authPhoneInvalid =>
+      'Please enter a valid Tunisian phone number (+216XXXXXXXX).';
+
+  @override
   String get authPasswordCreateHint => 'Create a password';
 
   @override

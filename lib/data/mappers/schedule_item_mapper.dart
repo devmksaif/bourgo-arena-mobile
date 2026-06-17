@@ -4,7 +4,7 @@ import 'package:bourgo_arena_mobile/domain/entities/schedule_item.dart';
 class ScheduleItemMapper {
   static ScheduleItem toEntity(ScheduleItemModel model) {
     return ScheduleItem(
-      type: model.type == 'reservation'
+      type: (model.type == 'reservation' || model.type == 'activity')
           ? ScheduleItemType.reservation
           : ScheduleItemType.booking,
       typeLabel: model.typeLabel ?? '',
@@ -28,6 +28,7 @@ class ScheduleItemMapper {
       typeLabel: entity.typeLabel,
       id: entity.id,
       date: entity.date,
+      label: entity.name,
       courseName: entity.type == ScheduleItemType.booking ? entity.name : null,
       activityTitle: entity.type == ScheduleItemType.reservation
           ? entity.name

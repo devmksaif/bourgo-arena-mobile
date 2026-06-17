@@ -256,9 +256,11 @@ class SettingsViewModel extends BaseViewModel {
   /// This will trigger the router to redirect the user away from the language
   /// selection screen.
   Future<void> confirmLanguageSelection() async {
+    // Persist BEFORE flipping the flag/notifying, so a failed or interrupted
+    // write does not re-gate the user through language selection next launch.
+    await _completeLanguageSelectionUseCase();
     _languageSelected = true;
     notifyListeners();
-    await _completeLanguageSelectionUseCase();
   }
 
   /// Confirms the theme selection and marks it as complete.
@@ -266,9 +268,9 @@ class SettingsViewModel extends BaseViewModel {
   /// This will trigger the router to redirect the user away from the theme
   /// selection screen.
   Future<void> confirmThemeSelection() async {
+    await _completeThemeSelectionUseCase();
     _themeSelected = true;
     notifyListeners();
-    await _completeThemeSelectionUseCase();
   }
 
   /// Toggles push notifications.

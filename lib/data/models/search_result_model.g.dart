@@ -11,8 +11,8 @@ SearchResultModel _$SearchResultModelFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       type: json['type'] as String,
       title: json['title'] as String,
-      subtitle: json['subtitle'] as String,
-      icon: json['icon'] as String,
+      subtitle: json['subtitle'] as String?,
+      icon: json['icon'] as String?,
     );
 
 Map<String, dynamic> _$SearchResultModelToJson(SearchResultModel instance) =>

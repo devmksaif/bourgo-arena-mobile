@@ -524,6 +524,12 @@ abstract class AppLocalizations {
   /// **'Entrez votre numéro'**
   String get authPhoneHint;
 
+  /// No description provided for @authPhoneInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir un numéro de téléphone tunisien valide (+216XXXXXXXX).'**
+  String get authPhoneInvalid;
+
   /// No description provided for @authPasswordCreateHint.
   ///
   /// In fr, this message translates to:

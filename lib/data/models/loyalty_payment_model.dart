@@ -18,8 +18,16 @@ class LoyaltyPaymentModel {
   factory LoyaltyPaymentModel.fromJson(Map<String, dynamic> json) {
     return LoyaltyPaymentModel(
       id: json['id'].toString(),
-      points: (json['points'] as num?)?.toInt() ?? 0,
-      description: json['description'] as String? ?? '',
+      // Backend emits `points_used`; fall back to legacy `points`.
+      points:
+          (json['points_used'] as num?)?.toInt() ??
+          (json['points'] as num?)?.toInt() ??
+          0,
+      // Backend emits `item_title`; fall back to legacy `description`.
+      description:
+          json['item_title'] as String? ??
+          json['description'] as String? ??
+          '',
       status: json['status'] as String? ?? '',
       createdAt: json['created_at'] as String? ?? '',
     );

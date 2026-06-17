@@ -54,8 +54,9 @@ class PaymentViewModel extends ChangeNotifier {
     result.when(
       success: (data) {
         _paymentUrl = data['payment_url'] as String? ?? data['url'] as String?;
-        _paymentId =
-            data['payment_id'] as String? ?? data['reference'] as String?;
+        // Backend returns the payment row as `id` (DB id used by verify),
+        // not `payment_id`/`reference`.
+        _paymentId = data['id']?.toString() ?? data['payment_id']?.toString();
         _state = PaymentState.awaitingVerification;
         developer.log(
           'PaymentViewModel: initiated url=$_paymentUrl id=$_paymentId',

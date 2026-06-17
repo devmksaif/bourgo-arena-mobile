@@ -12,7 +12,7 @@ class PaymentMapper {
       amount: model.amount,
       status: model.status,
       gateway: model.gateway,
-      paymentReference: model.paymentReference,
+      paymentReference: model.paymentReference ?? '',
       receiptUrl: model.receiptUrl,
       reservationId: model.reservationId,
       subscriptionId: model.subscriptionId,

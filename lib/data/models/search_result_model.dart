@@ -8,19 +8,22 @@ class SearchResultModel {
   final String id;
   final String type;
   final String title;
-  final String subtitle;
-  final String icon;
+  final String? subtitle;
+  final String? icon;
 
   const SearchResultModel({
     required this.id,
     required this.type,
     required this.title,
-    required this.subtitle,
-    required this.icon,
+    this.subtitle,
+    this.icon,
   });
 
-  factory SearchResultModel.fromJson(Map<String, dynamic> json) =>
-      _$SearchResultModelFromJson(json);
+  factory SearchResultModel.fromJson(Map<String, dynamic> json) {
+    // Backend emits `id` as an int and may omit `subtitle`/`icon`.
+    final normalized = {...json, 'id': (json['id'] ?? '').toString()};
+    return _$SearchResultModelFromJson(normalized);
+  }
 
   Map<String, dynamic> toJson() => _$SearchResultModelToJson(this);
 }

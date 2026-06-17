@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:bourgo_arena_mobile/core/config/app_config.dart';
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
 
 import 'package:bourgo_arena_mobile/core/utils/device_token_registrar.dart';
@@ -20,6 +21,17 @@ import 'firebase_options.dart';
 Future<void> main() async {
   runZonedGuarded(() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (AppConfig.hasInsecureProductionBaseUrl) {
+    developer.log(
+      'FATAL: insecure production BASE_URL "${AppConfig.baseUrl}". '
+      'Build with --dart-define=BASE_URL=https://...',
+      name: 'startup',
+      level: 1200,
+    );
+    runApp(const _ErrorApp());
+    return;
+  }
 
   FlutterError.onError = (details) {
     developer.log(

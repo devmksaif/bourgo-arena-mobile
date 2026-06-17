@@ -262,15 +262,14 @@ class _PaymentStepState extends State<PaymentStep> {
         });
       case PaymentWebViewResult.dismissed:
       case null:
-        setState(() {
-          _isProcessing = false;
-          _konnectState = _KonnectPaymentState.idle;
-          _errorMessage = null;
-        });
+        // The gateway may have completed server-side (Konnect webhook) even
+        // if the in-app redirect was not detected. Verify quietly; if still
+        // unpaid, treat it as a plain cancel (back to idle, no error toast).
+        await _verifyPayment(silentIfUnpaid: true);
     }
   }
 
-  Future<void> _verifyPayment() async {
+  Future<void> _verifyPayment({bool silentIfUnpaid = false}) async {
     setState(() => _konnectState = _KonnectPaymentState.verifying);
 
     final repository = locator<ReservationRepository>();
@@ -293,16 +292,19 @@ class _PaymentStepState extends State<PaymentStep> {
           setState(() {
             _isProcessing = false;
             _konnectState = _KonnectPaymentState.idle;
-            _errorMessage =
-                AppLocalizations.of(context)!.paymentErrorUnconfirmed;
+            _errorMessage = silentIfUnpaid
+                ? null
+                : AppLocalizations.of(context)!.paymentErrorUnconfirmed;
           });
         }
       },
       onFailure: (failure) {
         setState(() {
           _isProcessing = false;
-          _konnectState = _KonnectPaymentState.failed;
-          _errorMessage = failure.message;
+          _konnectState = silentIfUnpaid
+              ? _KonnectPaymentState.idle
+              : _KonnectPaymentState.failed;
+          _errorMessage = silentIfUnpaid ? null : failure.message;
         });
       },
     );

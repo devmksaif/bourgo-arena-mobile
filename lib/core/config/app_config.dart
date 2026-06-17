@@ -13,6 +13,20 @@ class AppConfig {
   /// The base URL for the API.
   static String get baseUrl => _rawBaseUrl;
 
+  /// True when a production build is pointed at a local or non-HTTPS API
+  /// base URL — i.e. a release was compiled without a real `BASE_URL`.
+  static bool get hasInsecureProductionBaseUrl {
+    if (appEnv != 'production') {
+      return false;
+    }
+    final uri = Uri.tryParse(_rawBaseUrl);
+    if (uri == null) {
+      return true;
+    }
+    const localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+    return uri.scheme != 'https' || localHosts.contains(uri.host);
+  }
+
   /// The base URL for serving uploaded files (avatars, etc.).
   /// Derived from the API base URL by stripping the path.
   static String get storageBaseUrl {

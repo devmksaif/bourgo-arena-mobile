@@ -100,13 +100,20 @@ class _FamilyOnboardingScreenState extends State<FamilyOnboardingScreen> {
   }
 
   Future<void> _selectBirthDate() async {
+    // Children must be at least 6 years old (backend rejects younger).
+    final lastAllowed = DateTime(
+      DateTime.now().year - 6,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
+    final initial =
+        _viewModel.selectedBirthDate ??
+        DateTime.now().subtract(const Duration(days: 365 * 10));
     final picked = await showDatePicker(
       context: context,
-      initialDate:
-          _viewModel.selectedBirthDate ??
-          DateTime.now().subtract(const Duration(days: 365 * 10)),
+      initialDate: initial.isAfter(lastAllowed) ? lastAllowed : initial,
       firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
+      lastDate: lastAllowed,
     );
 
     if (picked != null) {

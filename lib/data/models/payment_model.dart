@@ -11,7 +11,7 @@ class PaymentModel {
   final String? currency;
   final String status;
   final String? gateway;
-  final String paymentReference;
+  final String? paymentReference;
   final String? receiptUrl;
   final int? reservationId;
   final int? subscriptionId;
@@ -25,7 +25,7 @@ class PaymentModel {
     this.currency,
     required this.status,
     this.gateway,
-    required this.paymentReference,
+    this.paymentReference,
     this.receiptUrl,
     this.reservationId,
     this.subscriptionId,

@@ -50,10 +50,12 @@ class AuthStateNotifier extends ChangeNotifier {
       'AuthStateNotifier._applySession: state=${session.state}, token=${session.token}, user=${session.user}',
       name: 'bourgo.auth.session',
     );
+    // Note: pendingOnboarding is deliberately excluded — skipping login-OTP
+    // must not promote a user with an incomplete profile to authenticated,
+    // or they land on /home and every member endpoint 403s.
     if (_skippedForSession &&
         session.user != null &&
         (session.state == AuthState.pendingAdditionalVerification ||
-            session.state == AuthState.pendingOnboarding ||
             session.needsLoginVerification)) {
       _session = session.copyWith(
         state: AuthState.authenticated,

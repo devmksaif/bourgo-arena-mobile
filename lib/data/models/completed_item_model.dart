@@ -8,6 +8,8 @@ class CompletedItemModel {
   final String? typeLabel;
   final String id;
   final String? date;
+  @JsonKey(name: 'name')
+  final String? label;
   @JsonKey(name: 'course_name')
   final String? courseName;
   @JsonKey(name: 'activity_title')
@@ -20,16 +22,20 @@ class CompletedItemModel {
     required this.typeLabel,
     required this.id,
     this.date,
+    this.label,
     this.courseName,
     this.activityTitle,
     this.status,
     this.completedAt,
   });
 
-  String? get name => courseName ?? activityTitle;
+  String? get name => label ?? courseName ?? activityTitle;
 
-  factory CompletedItemModel.fromJson(Map<String, dynamic> json) =>
-      _$CompletedItemModelFromJson(json);
+  factory CompletedItemModel.fromJson(Map<String, dynamic> json) {
+    // Backend emits `id` as an int; coerce so the generated cast holds.
+    final normalized = {...json, 'id': (json['id'] ?? '').toString()};
+    return _$CompletedItemModelFromJson(normalized);
+  }
 
   Map<String, dynamic> toJson() => _$CompletedItemModelToJson(this);
 }

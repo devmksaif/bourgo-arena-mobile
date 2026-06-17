@@ -235,6 +235,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authPhoneHint => 'Entrez votre numéro';
 
   @override
+  String get authPhoneInvalid =>
+      'Veuillez saisir un numéro de téléphone tunisien valide (+216XXXXXXXX).';
+
+  @override
   String get authPasswordCreateHint => 'Créez un mot de passe';
 
   @override

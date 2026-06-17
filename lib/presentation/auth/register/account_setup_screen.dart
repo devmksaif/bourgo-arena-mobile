@@ -204,7 +204,14 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
     try {
       final authStateNotifier = locator<AuthStateNotifier>();
 
-      if (_data['isExistingUser'] == true) {
+      // Onboarding completion (any pending state) must use the ungated
+      // /auth/complete-registration endpoint. PUT /member/profile is gated by
+      // the onboarding.completed middleware and would 403-loop a pending user;
+      // it is only valid for an already-authenticated profile edit.
+      final isAuthenticatedEdit =
+          _data['isExistingUser'] == true &&
+          authStateNotifier.state == AuthState.authenticated;
+      if (isAuthenticatedEdit) {
         await _updateExistingUserProfile(authStateNotifier);
       } else {
         await _completeNewUserRegistration(authStateNotifier);
@@ -230,18 +237,23 @@ class _AccountSetupScreenState extends State<AccountSetupScreen> {
 
     if (!mounted) return;
 
-    result.fold(
-      onSuccess: (_) {
-        _handleAvatarUpload();
-        _routeAfterSubmission(authStateNotifier);
-      },
-      onFailure: (failure) {
-        if (mounted) {
-          AppHaptics.error();
-          AppToast.show(context, failure.message, type: AppToastType.error);
-        }
-      },
-    );
+    if (result.isSuccess) {
+      _handleAvatarUpload();
+      // completeRegistration already emitted the updated (authenticated)
+      // session and persisted the token. Yield once so that emission reaches
+      // the AuthStateNotifier before we route. Do NOT call getUserProfile()
+      // here: it would wipe a not-yet-authenticated session on a transient
+      // failure, logging the user out despite a successful registration.
+      await Future<void>.delayed(Duration.zero);
+      if (!mounted) return;
+      _routeAfterSubmission(authStateNotifier);
+    } else {
+      final failure = (result as FailureResult<void, Failure>).failure;
+      if (mounted) {
+        AppHaptics.error();
+        AppToast.show(context, failure.message, type: AppToastType.error);
+      }
+    }
   }
 
   Future<void> _updateExistingUserProfile(AuthStateNotifier authStateNotifier) async {

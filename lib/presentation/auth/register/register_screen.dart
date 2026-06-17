@@ -246,9 +246,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 leadingIcon: Symbols.call,
                                 keyboardType: TextInputType.phone,
                                 controller: _viewModel.phoneController,
-                                validator: (value) => value?.isEmpty ?? true
-                                    ? l10n.commonRequiredField
-                                    : null,
+                                validator: (value) {
+                                  final raw = value ?? '';
+                                  if (raw.isEmpty) {
+                                    return l10n.commonRequiredField;
+                                  }
+                                  // Match backend TunisianPhone: 8 local
+                                  // digits, or 11-12 digits starting with 216.
+                                  final digits = raw.replaceAll(
+                                    RegExp(r'[^0-9]'),
+                                    '',
+                                  );
+                                  final isValid =
+                                      digits.length == 8 ||
+                                      ((digits.length == 11 ||
+                                              digits.length == 12) &&
+                                          digits.startsWith('216'));
+                                  return isValid ? null : l10n.authPhoneInvalid;
+                                },
                               ),
                               const SizedBox(height: 20),
                               AuthTextField(

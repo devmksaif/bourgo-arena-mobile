@@ -8,6 +8,8 @@ class ScheduleItemModel {
   final String? typeLabel;
   final String id;
   final String? date;
+  @JsonKey(name: 'name')
+  final String? label;
   @JsonKey(name: 'course_name')
   final String? courseName;
   @JsonKey(name: 'activity_title')
@@ -24,6 +26,7 @@ class ScheduleItemModel {
     required this.typeLabel,
     required this.id,
     this.date,
+    this.label,
     this.courseName,
     this.activityTitle,
     this.startTime,
@@ -34,10 +37,13 @@ class ScheduleItemModel {
     this.isCompleted,
   });
 
-  String? get name => courseName ?? activityTitle;
+  String? get name => label ?? courseName ?? activityTitle;
 
-  factory ScheduleItemModel.fromJson(Map<String, dynamic> json) =>
-      _$ScheduleItemModelFromJson(json);
+  factory ScheduleItemModel.fromJson(Map<String, dynamic> json) {
+    // Backend emits `id` as an int; coerce so the generated cast holds.
+    final normalized = {...json, 'id': (json['id'] ?? '').toString()};
+    return _$ScheduleItemModelFromJson(normalized);
+  }
 
   Map<String, dynamic> toJson() => _$ScheduleItemModelToJson(this);
 }

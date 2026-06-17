@@ -4,7 +4,7 @@ import 'package:bourgo_arena_mobile/domain/entities/completed_item.dart';
 class CompletedItemMapper {
   static CompletedItem toEntity(CompletedItemModel model) {
     return CompletedItem(
-      type: model.type == 'reservation'
+      type: (model.type == 'reservation' || model.type == 'activity')
           ? CompletedItemType.reservation
           : CompletedItemType.booking,
       typeLabel: model.typeLabel ?? '',
@@ -24,6 +24,7 @@ class CompletedItemMapper {
       typeLabel: entity.typeLabel,
       id: entity.id,
       date: entity.date,
+      label: entity.name,
       courseName: entity.type == CompletedItemType.booking ? entity.name : null,
       activityTitle: entity.type == CompletedItemType.reservation
           ? entity.name

@@ -159,6 +159,14 @@ class _OtpScreenState extends State<OtpScreen> {
               return;
             }
 
+            // A verified user whose onboarding is still incomplete must go to
+            // account setup, not be bounced to /login (e.g. when the status
+            // refetch failed and onSuccess fired with a pending state).
+            if (authState == AuthState.pendingOnboarding) {
+              context.push('/account-setup', extra: _buildOnboardingData());
+              return;
+            }
+
             if (mounted) {
               context.go('/login');
             }

@@ -24,6 +24,10 @@ class ApiClient {
   final DeviceIdentityStorage? _deviceIdentityStorage;
   final CacheOptions? cacheOptions;
 
+  final DefaultRetryEvaluator _retryEvaluator = DefaultRetryEvaluator(
+    defaultRetryableStatuses,
+  );
+
   ApiClient({
     required this.baseUrl,
     Dio? dio,
@@ -55,6 +59,9 @@ class ApiClient {
           Duration(seconds: 2),
           Duration(seconds: 3),
         ],
+        // Only retry idempotent methods. Retrying POST/PUT/DELETE after a
+        // timeout or 5xx could double-charge a payment or double-book.
+        retryEvaluator: _retryOnlyIdempotent,
       ),
     );
 
@@ -125,6 +132,16 @@ class ApiClient {
         },
       ),
     );
+  }
+
+  /// Retries only idempotent requests. POST/PUT/DELETE are never retried
+  /// because a replayed mutation could double-charge or double-book.
+  FutureOr<bool> _retryOnlyIdempotent(DioException error, int attempt) {
+    final method = error.requestOptions.method.toUpperCase();
+    if (method != 'GET' && method != 'HEAD') {
+      return false;
+    }
+    return _retryEvaluator.evaluate(error, attempt);
   }
 
   void setToken(String? token) {

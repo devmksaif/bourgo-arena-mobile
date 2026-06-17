@@ -14,7 +14,7 @@ PaymentModel _$PaymentModelFromJson(Map<String, dynamic> json) => PaymentModel(
   currency: json['currency'] as String?,
   status: json['status'] as String,
   gateway: json['gateway'] as String?,
-  paymentReference: json['payment_reference'] as String,
+  paymentReference: json['payment_reference'] as String?,
   receiptUrl: json['receipt_url'] as String?,
   reservationId: (json['reservation_id'] as num?)?.toInt(),
   subscriptionId: (json['subscription_id'] as num?)?.toInt(),

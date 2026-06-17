@@ -140,6 +140,10 @@ class ApiReservationRepository implements ReservationRepository {
         'activity_slot_id': reservation.activitySlotId,
         'date': reservation.date,
         'amount': reservation.price,
+        // Drive the gateway back to the in-app deep link so the WebView can
+        // detect completion; the backend defaults these to the website URL.
+        'success_url': 'bourgo://payment/success',
+        'failure_url': 'bourgo://payment/failure',
       };
       if (reservation.memberId != null) {
         body['member_id'] = reservation.memberId;
@@ -227,8 +231,9 @@ class ApiReservationRepository implements ReservationRepository {
                 cachePolicy: CachePolicy.refresh,
               )
               as Map<String, dynamic>;
-      final data = response['data'] as Map<String, dynamic>? ?? {};
-      final available = data['available'] as bool? ?? false;
+      // ApiClient already unwraps the `data` envelope, so `available` sits
+      // at the top level here — do not unwrap a second time.
+      final available = response['available'] as bool? ?? false;
       return Result.success(available);
     });
   }
