@@ -18,7 +18,7 @@ import 'package:bourgo_arena_mobile/presentation/auth/widgets/verify_additional_
 import 'package:bourgo_arena_mobile/presentation/booking/booking_flow_screen.dart';
 import 'package:bourgo_arena_mobile/presentation/booking/booking_success_screen.dart';
 import 'package:bourgo_arena_mobile/presentation/common/not_found_screen.dart';
-import 'package:bourgo_arena_mobile/presentation/common/offline_screen.dart';
+
 import 'package:bourgo_arena_mobile/presentation/main_layout.dart';
 import 'package:bourgo_arena_mobile/presentation/notifications/notifications_screen.dart';
 import 'package:bourgo_arena_mobile/presentation/onboarding/onboarding_screen.dart';
@@ -155,9 +155,9 @@ GoRouter createRouter(
     final bool isAlwaysPublic =
         location == '/terms' ||
         location == '/privacy' ||
-        location == '/offline' ||
         location == '/language-selection' ||
         location == '/theme-selection';
+
 
     if (isAlwaysPublic) return null;
 
@@ -601,10 +601,6 @@ GoRouter createRouter(
     GoRoute(
       path: '/privacy',
       builder: (context, state) => const PrivacyPolicyScreen(),
-    ),
-    GoRoute(
-      path: '/offline',
-      builder: (context, state) => const OfflineScreen(),
     ),
     GoRoute(
       path: '/transactions',

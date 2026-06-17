@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:bourgo_arena_mobile/core/di/locator.dart';
+import 'package:bourgo_arena_mobile/domain/entities/auth_state.dart';
 import 'package:bourgo_arena_mobile/domain/usecases/auth/register_use_case.dart';
 import 'package:bourgo_arena_mobile/domain/repositories/session_repository.dart';
 import 'package:bourgo_arena_mobile/l10n/app_localizations.dart';
+import 'package:bourgo_arena_mobile/presentation/auth/auth_state_notifier.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/register/viewmodels/register_view_model.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/widgets/auth_background.dart';
 import 'package:bourgo_arena_mobile/presentation/auth/widgets/auth_dropdown.dart';
@@ -118,6 +120,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _onRegister() {
     _viewModel.register(
       onSuccess: (data) {
+        final currentState = locator<AuthStateNotifier>().state;
+
+        if (currentState == AuthState.pendingOnboarding) {
+          unawaited(
+            _sessionRepository.saveRegistrationDraft({
+              'route': '/account-setup',
+              'extra': data,
+            }),
+          );
+          context.push('/account-setup', extra: data);
+          return;
+        }
+
+        if (currentState == AuthState.authenticated) {
+          context.go('/home');
+          return;
+        }
+
         unawaited(
           _sessionRepository.saveRegistrationDraft({
             'route': data['isParentAccount'] as bool

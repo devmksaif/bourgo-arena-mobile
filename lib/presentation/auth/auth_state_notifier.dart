@@ -237,11 +237,9 @@ class AuthStateNotifier extends ChangeNotifier {
           notifyListeners();
         },
         onFailure: (failure) {
-          // If it's a network error, we shouldn't wipe the session entirely
-          // as the user might just be offline.
           if (failure is NetworkFailure || failure is ServerFailure) {
-            // Keep the token but maybe flag as offline?
-            // For now, we'll keep the session as authenticated with the token.
+            // Keep the session as authenticated with the token
+            // so the user isn't forced to log in again on transient errors.
             _session = AuthSession(
               state: AuthState.authenticated,
               token: token,

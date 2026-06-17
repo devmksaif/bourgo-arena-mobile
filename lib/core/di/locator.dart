@@ -5,7 +5,7 @@ import "package:bourgo_arena_mobile/domain/usecases/settings/complete_theme_sele
 import "package:bourgo_arena_mobile/domain/usecases/settings/is_theme_selected_use_case.dart";
 import "package:bourgo_arena_mobile/domain/usecases/course/enroll_in_course_use_case.dart";
 import 'package:bourgo_arena_mobile/core/config/app_config.dart';
-import 'package:bourgo_arena_mobile/core/services/connectivity_service.dart';
+
 import 'package:bourgo_arena_mobile/core/services/device_identity_service.dart';
 import 'package:bourgo_arena_mobile/core/translation/translation_cache.dart';
 import 'package:bourgo_arena_mobile/core/translation/translation_service.dart';
@@ -289,9 +289,6 @@ Future<void> initLocator() async {
     () => deviceIdentityService,
   );
 
-  locator.registerLazySingleton<ConnectivityService>(
-    () => ConnectivityService(locator<ApiClient>()),
-  );
 
   // Repositories
   locator.registerLazySingleton<AuthRepository>(

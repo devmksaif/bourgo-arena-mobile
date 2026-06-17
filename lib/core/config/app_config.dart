@@ -7,7 +7,7 @@ class AppConfig {
   /// Configured via --dart-define=BASE_URL=...
   static const String _rawBaseUrl = String.fromEnvironment(
     'BASE_URL',
-    defaultValue: 'https://bourgo-arena.free.laravel.cloud/api/v1',
+    defaultValue: 'http://localhost:8000/api/v1',
   );
 
   /// The base URL for the API.
@@ -66,9 +66,7 @@ class AppConfig {
   );
 
   /// DeepL Translation API key.
-  static const String deepLApiKey = String.fromEnvironment(
-    'DEEPL_API_KEY',
-  );
+  static const String deepLApiKey = String.fromEnvironment('DEEPL_API_KEY');
 
   static bool? _isTest;
 
