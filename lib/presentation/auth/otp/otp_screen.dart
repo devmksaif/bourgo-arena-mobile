@@ -211,18 +211,17 @@ class _OtpScreenState extends State<OtpScreen> {
     final authNotifier = locator<AuthStateNotifier>();
     final user = authNotifier.session.user;
 
-    return widget.registrationData ??
-        {
-          'isExistingUser': true,
-          'firstName': user?.firstName ?? '',
-          'lastName': user?.lastName ?? '',
-          'email': user?.email ?? widget.destination ?? '',
-          'phone': user?.phone ?? '',
-          'gender': user?.gender,
-          'birthDate': user?.birthDate,
-          'isParentAccount': user?.isParentAccount ?? false,
-          'familyMembers': user?.children ?? const [],
-        };
+    return {
+      'isExistingUser': true,
+      'firstName': widget.registrationData?['firstName'] ?? user?.firstName ?? '',
+      'lastName': widget.registrationData?['lastName'] ?? user?.lastName ?? '',
+      'email': widget.registrationData?['email'] ?? user?.email ?? widget.destination ?? '',
+      'phone': widget.registrationData?['phone'] ?? user?.phone ?? '',
+      'gender': widget.registrationData?['gender'] ?? user?.gender,
+      'birthDate': widget.registrationData?['birthDate'] ?? user?.birthDate,
+      'isParentAccount': widget.registrationData?['isParentAccount'] ?? user?.isParentAccount ?? false,
+      'familyMembers': widget.registrationData?['familyMembers'] ?? user?.children ?? const [],
+    };
   }
 
   void _showInvalidPasteToast() {

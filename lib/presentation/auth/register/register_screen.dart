@@ -123,13 +123,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         final currentState = locator<AuthStateNotifier>().state;
 
         if (currentState == AuthState.pendingOnboarding) {
+          final extra = {'isExistingUser': true, ...data};
           unawaited(
             _sessionRepository.saveRegistrationDraft({
               'route': '/account-setup',
-              'extra': data,
+              'extra': extra,
             }),
           );
-          context.push('/account-setup', extra: data);
+          context.push('/account-setup', extra: extra);
           return;
         }
 
