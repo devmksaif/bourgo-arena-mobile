@@ -213,6 +213,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
     return widget.registrationData ??
         {
+          'isExistingUser': true,
           'firstName': user?.firstName ?? '',
           'lastName': user?.lastName ?? '',
           'email': user?.email ?? widget.destination ?? '',

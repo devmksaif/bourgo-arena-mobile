@@ -85,6 +85,7 @@ class _VerificationMethodScreenState extends State<VerificationMethodScreen> {
     final user = locator<AuthStateNotifier>().session.user;
 
     return {
+      'isExistingUser': true,
       'firstName':
           widget.registrationData['firstName'] ?? user?.firstName ?? '',
       'lastName': widget.registrationData['lastName'] ?? user?.lastName ?? '',
